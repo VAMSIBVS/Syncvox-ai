@@ -92,9 +92,9 @@ function ProgressRing({ progress, size = 52, stroke = 4 }) {
     <svg width={size} height={size} className="transform -rotate-90">
       <defs>
         <linearGradient id="progressGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#6366f1" />
-          <stop offset="50%" stopColor="#8b5cf6" />
-          <stop offset="100%" stopColor="#06b6d4" />
+          <stop offset="0%" stopColor="#ffffff" />
+          <stop offset="50%" stopColor="#a1a1aa" />
+          <stop offset="100%" stopColor="#3f3f46" />
         </linearGradient>
       </defs>
       <circle
@@ -365,7 +365,7 @@ function App() {
             particleCount: 150,
             spread: 80,
             origin: { y: 0.6 },
-            colors: ['#6366f1', '#a855f7', '#10b981', '#3b82f6']
+            colors: ['#ffffff', '#e4e4e7', '#a1a1aa', '#52525b']
           })
         }
 
@@ -394,11 +394,11 @@ function App() {
 
   return (
     <div className="relative min-h-screen grid-bg overflow-hidden flex flex-col noise-overlay">
-      {/* ═══ Ambient Background Orbs ═══ */}
+      {/* ═══ Ambient Background Orbs (Grayscale) ═══ */}
       <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden">
-        <div className="absolute top-[-15%] left-[-8%] w-[500px] h-[500px] bg-indigo-600/8 rounded-full filter blur-[140px] animate-orb-drift" />
-        <div className="absolute bottom-[-10%] right-[-5%] w-[550px] h-[550px] bg-violet-600/6 rounded-full filter blur-[160px] animate-orb-drift" style={{ animationDelay: '-7s' }} />
-        <div className="absolute top-[40%] left-[60%] w-[300px] h-[300px] bg-cyan-500/4 rounded-full filter blur-[120px] animate-orb-drift" style={{ animationDelay: '-14s' }} />
+        <div className="absolute top-[-15%] left-[-8%] w-[500px] h-[500px] bg-white/5 rounded-full filter blur-[140px] animate-orb-drift" />
+        <div className="absolute bottom-[-10%] right-[-5%] w-[550px] h-[550px] bg-white/5 rounded-full filter blur-[160px] animate-orb-drift" style={{ animationDelay: '-7s' }} />
+        <div className="absolute top-[40%] left-[60%] w-[300px] h-[300px] bg-white/5 rounded-full filter blur-[120px] animate-orb-drift" style={{ animationDelay: '-14s' }} />
       </div>
 
       {/* ═══ Animated Gradient Accent Bar (top of page) ═══ */}
@@ -409,24 +409,24 @@ function App() {
         initial={{ opacity: 0, y: -20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5, ease: [0.23, 1, 0.32, 1] }}
-        className="relative z-20 glass-panel border-b border-white/[0.03] sticky top-[3px] px-5 md:px-8 py-3.5 flex items-center justify-between"
+        className="relative z-20 glass-panel border-b border-white/[0.05] sticky top-[2px] px-5 md:px-8 py-3.5 flex items-center justify-between"
       >
         <div className="flex items-center gap-3.5">
           <motion.div 
             whileHover={{ scale: 1.08, rotate: 5 }}
             whileTap={{ scale: 0.95 }}
-            className="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-500 via-violet-500 to-cyan-400 flex items-center justify-center shadow-lg shadow-indigo-500/20"
+            className="w-10 h-10 rounded-xl bg-white text-black flex items-center justify-center shadow-lg shadow-white/10"
           >
-            <Sparkles className="w-5 h-5 text-white animate-spin-slow" />
+            <Sparkles className="w-5 h-5 animate-spin-slow" />
           </motion.div>
           <div>
-            <h1 className="text-lg font-bold tracking-tight bg-gradient-to-r from-white via-slate-200 to-indigo-300 bg-clip-text text-transparent m-0 flex items-center gap-2">
+            <h1 className="text-lg font-bold tracking-tight text-white m-0 flex items-center gap-2">
               SyncVox AI 
-              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-gradient-to-r from-indigo-500/15 to-violet-500/15 border border-indigo-500/20 text-indigo-400 tracking-wider uppercase">
+              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/10 border border-white/20 text-white tracking-wider uppercase">
                 Beta
               </span>
             </h1>
-            <p className="text-[11px] text-slate-500 tracking-wide">AI Video Translation & Realistic Lip-Sync</p>
+            <p className="text-[11px] text-zinc-500 tracking-wide">AI Video Translation & Realistic Lip-Sync</p>
           </div>
         </div>
 
@@ -438,11 +438,11 @@ function App() {
             onClick={() => setIsDemo(!isDemo)}
             className={`cursor-pointer hidden sm:flex items-center gap-2 px-3.5 py-2 rounded-xl border text-[11px] font-semibold transition-all duration-300 ${
               isDemo 
-                ? 'bg-amber-500/8 border-amber-500/15 text-amber-400/90 hover:bg-amber-500/12' 
-                : 'bg-emerald-500/8 border-emerald-500/15 text-emerald-400/90 hover:bg-emerald-500/12'
+                ? 'bg-white/5 border-white/10 text-zinc-300 hover:bg-white/10' 
+                : 'bg-white text-black border-white hover:bg-zinc-200'
             }`}
           >
-            <Zap className={`w-3.5 h-3.5 ${isDemo ? '' : 'fill-emerald-400 text-emerald-400'}`} />
+            <Zap className={`w-3.5 h-3.5 ${isDemo ? 'text-zinc-400' : 'text-black fill-black'}`} />
             <span>{isDemo ? 'Demo Mode' : 'Live AI'}</span>
           </motion.div>
 
@@ -451,9 +451,9 @@ function App() {
             whileHover={{ scale: 1.03 }}
             whileTap={{ scale: 0.97 }}
             onClick={() => setShowKeysDrawer(true)}
-            className="flex items-center gap-2 px-4 py-2.5 bg-white/[0.03] border border-white/[0.06] hover:border-white/[0.1] hover:bg-white/[0.05] rounded-xl text-[11px] font-semibold text-slate-300 transition-all duration-300 cursor-pointer"
+            className="flex items-center gap-2 px-4 py-2.5 bg-white/[0.03] border border-white/[0.08] hover:border-white/[0.15] hover:bg-white/[0.08] rounded-xl text-[11px] font-semibold text-zinc-300 transition-all duration-300 cursor-pointer"
           >
-            <Settings className="w-3.5 h-3.5 text-slate-500" />
+            <Settings className="w-3.5 h-3.5 text-zinc-400" />
             <span className="hidden sm:inline">API Keys</span>
           </motion.button>
         </div>
@@ -473,14 +473,14 @@ function App() {
           {/* ──── Upload Panel ──── */}
           <motion.div variants={itemVariants} className="glass-panel glass-panel-hover rounded-2xl p-5 flex flex-col">
             <div className="flex items-center justify-between mb-4">
-              <h2 className="text-xs font-bold text-slate-400 uppercase tracking-[0.15em] flex items-center gap-2">
-                <div className="w-5 h-5 rounded-md bg-indigo-500/10 flex items-center justify-center">
-                  <Video className="w-3 h-3 text-indigo-400" />
+              <h2 className="text-xs font-bold text-zinc-400 uppercase tracking-[0.15em] flex items-center gap-2">
+                <div className="w-5 h-5 rounded-md bg-white/10 flex items-center justify-center">
+                  <Video className="w-3 h-3 text-white" />
                 </div>
                 Source Video
               </h2>
               {file && (
-                <span className="text-[10px] text-emerald-400/80 bg-emerald-500/8 px-2 py-0.5 rounded-full font-semibold flex items-center gap-1">
+                <span className="text-[10px] text-white bg-white/10 px-2 py-0.5 rounded-full font-semibold flex items-center gap-1 border border-white/20">
                   <CheckCircle2 className="w-3 h-3" /> Ready
                 </span>
               )}
@@ -496,10 +496,10 @@ function App() {
               whileTap={{ scale: status === 'processing' ? 1 : 0.99 }}
               className={`upload-zone relative cursor-pointer border-2 border-dashed rounded-xl flex flex-col items-center justify-center p-7 text-center transition-all duration-400 ${
                 isDragging 
-                  ? 'border-indigo-500/60 bg-indigo-500/8 scale-[0.99]' 
+                  ? 'border-white/40 bg-white/10 scale-[0.99]' 
                   : file 
-                    ? 'border-indigo-500/20 bg-indigo-950/10' 
-                    : 'border-white/[0.06] hover:border-white/[0.12] bg-white/[0.01]'
+                    ? 'border-white/20 bg-white/5' 
+                    : 'border-white/[0.08] hover:border-white/[0.15] bg-white/[0.02]'
               }`}
             >
               <input 
@@ -517,12 +517,12 @@ function App() {
                     {...fadeSlide}
                     className="w-full flex flex-col items-center"
                   >
-                    <div className="w-11 h-11 rounded-xl bg-gradient-to-tr from-indigo-500/15 to-violet-500/15 flex items-center justify-center mb-3 border border-indigo-500/10">
-                      <CheckCircle2 className="w-5 h-5 text-indigo-400" />
+                    <div className="w-11 h-11 rounded-xl bg-white/10 flex items-center justify-center mb-3 border border-white/20">
+                      <CheckCircle2 className="w-5 h-5 text-white" />
                     </div>
-                    <p className="text-[11px] font-semibold text-slate-200 truncate max-w-[200px] mb-0.5">{file.name}</p>
-                    <p className="text-[10px] text-slate-500 font-medium">{(file.size / (1024 * 1024)).toFixed(2)} MB</p>
-                    <span className="mt-3 text-[10px] text-indigo-400/80 bg-indigo-500/8 px-3 py-1 rounded-full hover:bg-indigo-500/15 transition-all font-bold uppercase tracking-wider">
+                    <p className="text-[11px] font-bold text-white truncate max-w-[200px] mb-0.5">{file.name}</p>
+                    <p className="text-[10px] text-zinc-500 font-medium">{(file.size / (1024 * 1024)).toFixed(2)} MB</p>
+                    <span className="mt-3 text-[10px] text-black bg-white px-3 py-1 rounded-full hover:bg-zinc-200 transition-all font-bold uppercase tracking-wider">
                       Change Video
                     </span>
                   </motion.div>
@@ -532,12 +532,12 @@ function App() {
                     {...fadeSlide}
                     className="flex flex-col items-center"
                   >
-                    <div className="w-12 h-12 rounded-xl bg-white/[0.03] border border-white/[0.05] flex items-center justify-center mb-4 transition-all">
-                      <Upload className="w-5 h-5 text-slate-500" />
+                    <div className="w-12 h-12 rounded-xl bg-white/[0.05] border border-white/[0.1] flex items-center justify-center mb-4 transition-all">
+                      <Upload className="w-5 h-5 text-zinc-400" />
                     </div>
-                    <p className="text-sm font-semibold text-slate-300 mb-1">Drop your video here</p>
-                    <p className="text-[11px] text-slate-500 mb-3">MP4, MOV, or AVI up to 50MB</p>
-                    <span className="text-[10px] px-3 py-1 rounded-lg bg-white/[0.04] border border-white/[0.06] text-slate-400 font-medium">
+                    <p className="text-sm font-bold text-zinc-300 mb-1">Drop your video here</p>
+                    <p className="text-[11px] text-zinc-500 mb-3">MP4, MOV, or AVI up to 50MB</p>
+                    <span className="text-[10px] px-3 py-1 rounded-lg bg-white/[0.05] border border-white/[0.1] text-zinc-400 font-medium">
                       or click to browse
                     </span>
                   </motion.div>
@@ -555,9 +555,9 @@ function App() {
                   transition={{ duration: 0.4, ease: [0.23, 1, 0.32, 1] }}
                   className="mt-4"
                 >
-                  <div className="video-container bg-black/40 border border-white/[0.04] aspect-video relative">
+                  <div className="video-container bg-black border border-white/[0.08] aspect-video relative">
                     <video src={originalVideoUrl} controls className="w-full h-full object-cover relative z-[1]" />
-                    <span className="absolute top-2.5 left-2.5 z-[2] text-[9px] bg-black/60 backdrop-blur-md px-2.5 py-1 rounded-lg text-slate-300 border border-white/[0.06] font-semibold tracking-wide">
+                    <span className="absolute top-2.5 left-2.5 z-[2] text-[9px] bg-black/60 backdrop-blur-md px-2.5 py-1 rounded-lg text-zinc-300 border border-white/[0.1] font-semibold tracking-wide">
                       Original English
                     </span>
                   </div>
@@ -568,22 +568,22 @@ function App() {
 
           {/* ──── Pipeline Settings Panel ──── */}
           <motion.div variants={itemVariants} className="glass-panel glass-panel-hover rounded-2xl p-5 flex flex-col">
-            <h2 className="text-xs font-bold text-slate-400 uppercase tracking-[0.15em] mb-5 flex items-center gap-2">
-              <div className="w-5 h-5 rounded-md bg-violet-500/10 flex items-center justify-center">
-                <Sliders className="w-3 h-3 text-violet-400" />
+            <h2 className="text-xs font-bold text-zinc-400 uppercase tracking-[0.15em] mb-5 flex items-center gap-2">
+              <div className="w-5 h-5 rounded-md bg-white/10 flex items-center justify-center">
+                <Sliders className="w-3 h-3 text-white" />
               </div>
               Pipeline Settings
             </h2>
 
             {/* Target Language */}
             <div className="mb-4">
-              <label className="text-[10px] font-bold text-slate-500 uppercase tracking-[0.15em] block mb-2">Target Language</label>
+              <label className="text-[10px] font-bold text-zinc-500 uppercase tracking-[0.15em] block mb-2">Target Language</label>
               <div className="relative">
                 <select 
                   value={targetLang}
                   onChange={(e) => setTargetLang(e.target.value)}
                   disabled={status === 'processing'}
-                  className="w-full bg-white/[0.03] border border-white/[0.06] focus:border-indigo-500/50 rounded-xl px-3.5 py-2.5 text-xs text-slate-200 outline-none transition-all cursor-pointer appearance-none hover:bg-white/[0.05] font-medium"
+                  className="w-full bg-white/[0.03] border border-white/[0.08] focus:border-white/30 rounded-xl px-3.5 py-2.5 text-xs text-white outline-none transition-all cursor-pointer appearance-none hover:bg-white/[0.05] font-medium"
                 >
                   {LANGUAGES.map((lang) => (
                     <option key={lang.code} value={lang.code}>
@@ -591,13 +591,13 @@ function App() {
                     </option>
                   ))}
                 </select>
-                <ChevronDown className="absolute right-3 top-3 w-3.5 h-3.5 text-slate-500 pointer-events-none" />
+                <ChevronDown className="absolute right-3 top-3 w-3.5 h-3.5 text-zinc-500 pointer-events-none" />
               </div>
             </div>
 
             {/* Voice Selection */}
             <div className="mb-5">
-              <label className="text-[10px] font-bold text-slate-500 uppercase tracking-[0.15em] block mb-2">Voice Clone</label>
+              <label className="text-[10px] font-bold text-zinc-500 uppercase tracking-[0.15em] block mb-2">Voice Clone</label>
               <div className="grid grid-cols-2 gap-2">
                 {[
                   { id: 'male', label: 'Adam', desc: 'Male' },
@@ -611,8 +611,8 @@ function App() {
                     disabled={status === 'processing'}
                     className={`flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl border text-[11px] font-semibold cursor-pointer transition-all duration-300 ${
                       voiceId === voice.id 
-                        ? 'bg-indigo-500/10 border-indigo-500/30 text-indigo-400 shadow-inner shadow-indigo-500/5' 
-                        : 'bg-white/[0.02] border-white/[0.05] text-slate-400 hover:border-white/[0.1] hover:bg-white/[0.04]'
+                        ? 'bg-white border-white text-black shadow-inner' 
+                        : 'bg-white/[0.03] border-white/[0.08] text-zinc-400 hover:border-white/[0.15] hover:bg-white/[0.06]'
                     }`}
                   >
                     <Volume2 className="w-3.5 h-3.5" />
@@ -623,21 +623,21 @@ function App() {
             </div>
 
             {/* Mode Switch Panel */}
-            <div className="mb-4 p-3.5 rounded-xl bg-white/[0.02] border border-white/[0.04] flex flex-col gap-2">
+            <div className="mb-4 p-3.5 rounded-xl bg-white/[0.03] border border-white/[0.08] flex flex-col gap-2">
               <div className="flex items-center justify-between">
-                <span className="text-[11px] font-bold text-slate-300">Engine Mode</span>
+                <span className="text-[11px] font-bold text-zinc-300">Engine Mode</span>
                 <motion.button 
                   whileHover={{ scale: 1.05 }}
                   whileTap={{ scale: 0.95 }}
                   onClick={() => setIsDemo(!isDemo)}
                   className={`text-[9px] px-2.5 py-1 rounded-full font-bold cursor-pointer transition-all duration-300 uppercase tracking-wider ${
-                    isDemo ? 'bg-amber-500/15 text-amber-400 border border-amber-500/15' : 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/15'
+                    isDemo ? 'bg-white/10 text-zinc-300 border border-white/20' : 'bg-white text-black border border-white'
                   }`}
                 >
                   {isDemo ? 'Demo' : 'Live AI'}
                 </motion.button>
               </div>
-              <p className="text-[10px] text-slate-500 leading-relaxed">
+              <p className="text-[10px] text-zinc-500 leading-relaxed">
                 {isDemo 
                   ? 'Free gTTS fallback — zero setup required.' 
                   : 'OpenAI Whisper + GPT, ElevenLabs, Replicate cloud.'}
@@ -645,10 +645,10 @@ function App() {
             </div>
 
             {/* Lip Sync Toggle */}
-            <div className="mb-5 flex items-center justify-between p-3.5 bg-white/[0.02] border border-white/[0.04] rounded-xl">
+            <div className="mb-5 flex items-center justify-between p-3.5 bg-white/[0.03] border border-white/[0.08] rounded-xl">
               <div className="flex flex-col">
-                <span className="text-[11px] font-bold text-slate-300">AI Lip Sync</span>
-                <span className="text-[9px] text-slate-500 mt-0.5">MuseTalk post-processing</span>
+                <span className="text-[11px] font-bold text-zinc-300">AI Lip Sync</span>
+                <span className="text-[9px] text-zinc-500 mt-0.5">MuseTalk post-processing</span>
               </div>
               <label className="relative inline-flex items-center cursor-pointer">
                 <input 
@@ -658,7 +658,7 @@ function App() {
                   onChange={() => setEnableLipSync(!enableLipSync)}
                   disabled={status === 'processing'}
                 />
-                <div className="w-10 h-[22px] bg-white/[0.06] peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[3px] after:left-[3px] after:bg-slate-400 after:border-slate-400 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-indigo-500/60 peer-checked:after:bg-white" />
+                <div className="w-10 h-[22px] bg-white/[0.1] peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-zinc-900 after:content-[''] after:absolute after:top-[3px] after:left-[3px] after:bg-zinc-400 after:border-zinc-400 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-white peer-checked:after:bg-black" />
               </label>
             </div>
 
@@ -670,10 +670,10 @@ function App() {
               disabled={!file || status === 'processing' || uploading}
               className={`btn-primary w-full py-3.5 rounded-xl font-bold text-xs flex items-center justify-center gap-2.5 transition-all duration-300 cursor-pointer ${
                 !file 
-                  ? 'bg-white/[0.04] border border-white/[0.06] text-slate-600 cursor-not-allowed' 
+                  ? 'bg-white/[0.05] border border-white/[0.08] text-zinc-500 cursor-not-allowed' 
                   : status === 'processing' 
-                    ? 'bg-indigo-600/15 border border-indigo-500/20 text-indigo-400'
-                    : 'bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white shadow-lg shadow-indigo-500/20'
+                    ? 'bg-white/10 border border-white/20 text-white'
+                    : 'bg-white hover:bg-zinc-200 text-black shadow-lg shadow-white/20'
               }`}
             >
               {uploading ? (
@@ -699,9 +699,9 @@ function App() {
               {errorMsg && (
                 <motion.div 
                   {...fadeSlide}
-                  className="mt-4 p-3.5 rounded-xl bg-rose-500/8 border border-rose-500/15 flex gap-2.5 text-rose-400 text-xs"
+                  className="mt-4 p-3.5 rounded-xl bg-white/10 border border-white/20 flex gap-2.5 text-white text-xs"
                 >
-                  <XCircle className="w-4 h-4 flex-shrink-0 mt-0.5" />
+                  <XCircle className="w-4 h-4 flex-shrink-0 mt-0.5 text-white" />
                   <p className="font-medium">{errorMsg}</p>
                 </motion.div>
               )}
@@ -719,7 +719,7 @@ function App() {
         >
           
           {/* ──── Tab Navigation ──── */}
-          <div className="flex bg-white/[0.02] border border-white/[0.04] rounded-xl p-1 self-start">
+          <div className="flex bg-white/[0.03] border border-white/[0.06] rounded-xl p-1 self-start">
             {[
               { key: 'pipeline', icon: RefreshCw, label: 'Processing', spinning: status === 'processing' },
               { key: 'results', icon: Video, label: 'Results', disabled: !translatedVideoUrl }
@@ -737,14 +737,14 @@ function App() {
                   tab.disabled 
                     ? 'opacity-30 cursor-not-allowed' 
                     : activeTab === tab.key 
-                      ? 'text-white' 
-                      : 'text-slate-500 hover:text-slate-300'
+                      ? 'text-black' 
+                      : 'text-zinc-500 hover:text-zinc-300'
                 }`}
               >
                 {activeTab === tab.key && (
                   <motion.div
                     layoutId="activeTab"
-                    className="absolute inset-0 bg-gradient-to-r from-indigo-600/80 to-violet-600/80 rounded-lg"
+                    className="absolute inset-0 bg-white border border-white rounded-lg shadow-sm shadow-white/20"
                     transition={{ type: 'spring', stiffness: 400, damping: 30 }}
                   />
                 )}
@@ -766,19 +766,19 @@ function App() {
                 className="glass-panel rounded-2xl p-6 flex flex-col flex-1"
               >
                 {/* Progress Summary Header */}
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-5 border-b border-white/[0.04]">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-5 border-b border-white/[0.06]">
                   <div>
-                    <h3 className="text-sm font-bold text-slate-200 flex items-center gap-2">
-                      <Layers className="w-4 h-4 text-indigo-400" />
+                    <h3 className="text-sm font-bold text-white flex items-center gap-2">
+                      <Layers className="w-4 h-4 text-zinc-400" />
                       Execution Pipeline
                     </h3>
-                    <p className="text-[11px] text-slate-500 mt-0.5">Step-by-step AI processing</p>
+                    <p className="text-[11px] text-zinc-500 mt-0.5">Step-by-step AI processing</p>
                   </div>
 
                   <div className="flex items-center gap-4">
                     <div className="text-right">
-                      <span className="text-[9px] text-slate-500 font-bold uppercase tracking-wider block">Progress</span>
-                      <span className="text-xl font-extrabold bg-gradient-to-r from-indigo-400 to-violet-400 bg-clip-text text-transparent">{pipelineProgress}%</span>
+                      <span className="text-[9px] text-zinc-500 font-bold uppercase tracking-wider block">Progress</span>
+                      <span className="text-xl font-extrabold text-white">{pipelineProgress}%</span>
                     </div>
                     <ProgressRing progress={pipelineProgress} />
                   </div>
@@ -806,16 +806,16 @@ function App() {
                         variants={itemVariants}
                         className={`step-card relative border rounded-xl p-4 flex gap-3.5 ${
                           isProcessing 
-                            ? 'bg-indigo-500/5 border-indigo-500/20' 
+                            ? 'bg-white/5 border-white/20' 
                             : isCompleted || isSkipped
-                              ? 'bg-emerald-500/3 border-emerald-500/10' 
+                              ? 'bg-white/[0.03] border-white/[0.08]' 
                               : isFailed 
-                                ? 'bg-rose-500/3 border-rose-500/10' 
+                                ? 'bg-white/[0.03] border-white/[0.08]' 
                                 : 'bg-white/[0.01] border-white/[0.04]'
                         } ${isSkipped ? 'opacity-50' : ''}`}
                       >
                         {/* Step Number */}
-                        <span className="absolute top-3 right-3.5 text-[9px] font-bold text-slate-700 tabular-nums">
+                        <span className="absolute top-3 right-3.5 text-[9px] font-bold text-zinc-700 tabular-nums">
                           {String(index + 1).padStart(2, '0')}
                         </span>
 
@@ -826,12 +826,12 @@ function App() {
                             transition={{ repeat: Infinity, duration: 2 }}
                             className={`w-9 h-9 rounded-lg flex items-center justify-center ${
                               isProcessing 
-                                ? 'bg-indigo-500/15 text-indigo-400' 
+                                ? 'bg-white text-black shadow-lg shadow-white/20' 
                                 : isCompleted || isSkipped
-                                  ? 'bg-emerald-500/15 text-emerald-400' 
+                                  ? 'bg-white/10 text-white border border-white/20' 
                                   : isFailed 
-                                    ? 'bg-rose-500/15 text-rose-400' 
-                                    : 'bg-white/[0.04] text-slate-600'
+                                    ? 'bg-white/5 text-zinc-400' 
+                                    : 'bg-white/[0.03] text-zinc-600'
                             }`}
                           >
                             {isCompleted || isSkipped ? (
@@ -849,16 +849,16 @@ function App() {
                         {/* Step Content */}
                         <div className="flex-1 min-w-0">
                           <h4 className={`text-[11px] font-bold ${
-                            isProcessing ? 'text-indigo-300' : isCompleted ? 'text-emerald-300' : isFailed ? 'text-rose-300' : 'text-slate-400'
+                            isProcessing ? 'text-white' : isCompleted ? 'text-zinc-200' : isFailed ? 'text-zinc-400' : 'text-zinc-500'
                           }`}>{step.label}</h4>
                           
-                          <p className="text-[10px] text-slate-500 truncate mt-0.5">
+                          <p className="text-[10px] text-zinc-500 truncate mt-0.5">
                             {step.message}
                           </p>
 
                           {/* Step progress bar */}
                           {isProcessing && (
-                            <div className="w-full h-1 bg-white/[0.04] rounded-full overflow-hidden mt-2.5">
+                            <div className="w-full h-1 bg-white/[0.05] rounded-full overflow-hidden mt-2.5">
                               <motion.div 
                                 className="h-full animate-shimmer rounded-full"
                                 initial={{ width: 0 }}
@@ -870,9 +870,9 @@ function App() {
 
                           {/* Output result */}
                           {(isCompleted || isSkipped) && step.output && (
-                            <div className="mt-2 p-2 rounded-lg bg-black/20 border border-white/[0.03]">
-                              <p className="text-[9px] font-bold uppercase text-slate-600 tracking-wider">Output</p>
-                              <p className="text-[10px] text-slate-400 leading-normal mt-0.5 line-clamp-2 italic">
+                            <div className="mt-2 p-2 rounded-lg bg-black/50 border border-white/[0.05]">
+                              <p className="text-[9px] font-bold uppercase text-zinc-600 tracking-wider">Output</p>
+                              <p className="text-[10px] text-zinc-400 leading-normal mt-0.5 line-clamp-2 italic">
                                 "{step.output}"
                               </p>
                             </div>
@@ -888,31 +888,31 @@ function App() {
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   transition={{ delay: 0.3 }}
-                  className="mt-5 p-4 rounded-xl bg-black/20 border border-white/[0.03] flex flex-col gap-3"
+                  className="mt-5 p-4 rounded-xl bg-black/30 border border-white/[0.05] flex flex-col gap-3"
                 >
                   <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-bold text-slate-500 uppercase tracking-[0.15em] flex items-center gap-1.5">
-                      <Flame className="w-3 h-3 text-orange-500/70" /> Live Transcripts
+                    <span className="text-[10px] font-bold text-zinc-500 uppercase tracking-[0.15em] flex items-center gap-1.5">
+                      <Flame className="w-3 h-3 text-zinc-400" /> Live Transcripts
                     </span>
-                    <span className="text-[9px] bg-indigo-500/8 px-2 py-0.5 rounded-full text-indigo-400/80 border border-indigo-500/10 font-bold">
+                    <span className="text-[9px] bg-white/10 px-2 py-0.5 rounded-full text-white border border-white/20 font-bold tracking-wide">
                       Real-time
                     </span>
                   </div>
                   
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                     {/* English */}
-                    <div className="p-3 rounded-lg bg-black/30 border border-white/[0.03] flex flex-col">
-                      <span className="text-[9px] font-bold text-slate-600 uppercase tracking-widest mb-1.5">English Transcript</span>
-                      <div className="flex-1 min-h-[52px] text-[11px] text-slate-400 leading-relaxed font-mono">
-                        {transcript ? <span className="text-slate-300">"{transcript}"</span> : <span className="text-slate-600 italic">Awaiting speech analysis…</span>}
+                    <div className="p-3 rounded-lg bg-black/40 border border-white/[0.04] flex flex-col">
+                      <span className="text-[9px] font-bold text-zinc-600 uppercase tracking-widest mb-1.5">English Transcript</span>
+                      <div className="flex-1 min-h-[52px] text-[11px] text-zinc-400 leading-relaxed font-mono">
+                        {transcript ? <span className="text-zinc-200">"{transcript}"</span> : <span className="text-zinc-600 italic">Awaiting speech analysis…</span>}
                       </div>
                     </div>
 
                     {/* Translation */}
-                    <div className="p-3 rounded-lg bg-black/30 border border-white/[0.03] flex flex-col">
-                      <span className="text-[9px] font-bold text-slate-600 uppercase tracking-widest mb-1.5">{targetLang} Translation</span>
-                      <div className="flex-1 min-h-[52px] text-[11px] text-slate-400 leading-relaxed font-mono">
-                        {translation ? <span className="text-slate-300">"{translation}"</span> : <span className="text-slate-600 italic">Awaiting translation…</span>}
+                    <div className="p-3 rounded-lg bg-black/40 border border-white/[0.04] flex flex-col">
+                      <span className="text-[9px] font-bold text-zinc-600 uppercase tracking-widest mb-1.5">{targetLang} Translation</span>
+                      <div className="flex-1 min-h-[52px] text-[11px] text-zinc-400 leading-relaxed font-mono">
+                        {translation ? <span className="text-zinc-200">"{translation}"</span> : <span className="text-zinc-600 italic">Awaiting translation…</span>}
                       </div>
                     </div>
                   </div>
@@ -926,11 +926,11 @@ function App() {
                 className="glass-panel rounded-2xl p-6 flex flex-col gap-6 flex-1"
               >
                 <div>
-                  <h3 className="text-sm font-bold text-slate-200 flex items-center gap-2">
-                    <Sparkles className="w-4 h-4 text-indigo-400" />
+                  <h3 className="text-sm font-bold text-white flex items-center gap-2">
+                    <Sparkles className="w-4 h-4 text-white" />
                     Interactive Preview
                   </h3>
-                  <p className="text-[11px] text-slate-500 mt-1 mb-5">Compare original and AI-synced output</p>
+                  <p className="text-[11px] text-zinc-500 mt-1 mb-5">Compare original and AI-synced output</p>
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                     {/* Original Video */}
@@ -940,8 +940,8 @@ function App() {
                       transition={{ delay: 0.1 }}
                       className="flex flex-col gap-2"
                     >
-                      <span className="text-[10px] font-bold text-slate-500 uppercase tracking-[0.15em]">Original (English)</span>
-                      <div className="video-container border border-white/[0.04] bg-black/30 aspect-video">
+                      <span className="text-[10px] font-bold text-zinc-500 uppercase tracking-[0.15em]">Original (English)</span>
+                      <div className="video-container border border-white/[0.06] bg-black/40 aspect-video">
                         <video src={originalVideoUrl} controls className="w-full h-full object-cover relative z-[1]" />
                       </div>
                     </motion.div>
@@ -953,12 +953,12 @@ function App() {
                       transition={{ delay: 0.2 }}
                       className="flex flex-col gap-2"
                     >
-                      <span className="text-[10px] font-bold text-indigo-400/80 uppercase tracking-[0.15em] flex items-center gap-1">
-                        <Sparkles className="w-3 h-3 animate-pulse" /> AI Dubbed ({targetLang})
+                      <span className="text-[10px] font-bold text-white uppercase tracking-[0.15em] flex items-center gap-1">
+                        <Sparkles className="w-3 h-3 animate-pulse text-zinc-300" /> AI Dubbed ({targetLang})
                       </span>
-                      <div className="video-container border-2 border-indigo-500/30 bg-black/30 aspect-video glow-purple relative">
+                      <div className="video-container border-2 border-white/20 bg-black/40 aspect-video glow-primary relative">
                         <video src={translatedVideoUrl} controls className="w-full h-full object-cover relative z-[1]" autoPlay={!lipSyncedVideoUrl} />
-                        <div className="absolute top-2.5 right-2.5 z-[2] bg-gradient-to-r from-indigo-600 to-violet-600 text-white font-bold text-[8px] px-2.5 py-1 rounded-lg uppercase tracking-widest shadow-lg shadow-indigo-500/20">
+                        <div className="absolute top-2.5 right-2.5 z-[2] bg-white text-black font-bold text-[8px] px-2.5 py-1 rounded-lg uppercase tracking-widest shadow-lg shadow-white/20">
                           Dubbed
                         </div>
                       </div>
@@ -975,12 +975,12 @@ function App() {
                         transition={{ delay: 0.3 }}
                         className="mt-5 flex flex-col gap-2"
                       >
-                        <span className="text-[10px] font-bold text-emerald-400/80 uppercase tracking-[0.15em] flex items-center gap-1">
-                          <Sparkles className="w-3 h-3 animate-pulse text-emerald-400" /> AI Lip-Synced ({targetLang})
+                        <span className="text-[10px] font-bold text-white uppercase tracking-[0.15em] flex items-center gap-1">
+                          <Sparkles className="w-3 h-3 animate-pulse text-zinc-300" /> AI Lip-Synced ({targetLang})
                         </span>
-                        <div className="video-container border-2 border-emerald-500/30 bg-black/30 aspect-video glow-success relative md:w-1/2 md:mx-auto">
+                        <div className="video-container border-2 border-white/30 bg-black/40 aspect-video glow-primary relative md:w-1/2 md:mx-auto">
                           <video src={lipSyncedVideoUrl} controls className="w-full h-full object-cover relative z-[1]" autoPlay />
-                          <div className="absolute top-2.5 right-2.5 z-[2] bg-gradient-to-r from-emerald-600 to-teal-600 text-white font-bold text-[8px] px-2.5 py-1 rounded-lg uppercase tracking-widest shadow-lg shadow-emerald-500/20">
+                          <div className="absolute top-2.5 right-2.5 z-[2] bg-white text-black font-bold text-[8px] px-2.5 py-1 rounded-lg uppercase tracking-widest shadow-lg shadow-white/20">
                             Lip-Synced
                           </div>
                         </div>
@@ -993,9 +993,9 @@ function App() {
                     {warningMsg && (
                       <motion.div 
                         {...fadeSlide}
-                        className="mt-4 p-4 rounded-xl bg-amber-500/8 border border-amber-500/15 flex gap-3 text-amber-400/90 text-xs"
+                        className="mt-4 p-4 rounded-xl bg-white/10 border border-white/20 flex gap-3 text-white text-xs"
                       >
-                        <AlertTriangle className="w-4 h-4 flex-shrink-0 mt-0.5" />
+                        <AlertTriangle className="w-4 h-4 flex-shrink-0 mt-0.5 text-white" />
                         <p className="font-medium">{warningMsg}</p>
                       </motion.div>
                     )}
@@ -1007,15 +1007,15 @@ function App() {
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.4 }}
-                  className="p-5 rounded-xl gradient-border bg-indigo-500/5 flex flex-col sm:flex-row items-center justify-between gap-4"
+                  className="p-5 rounded-xl gradient-border bg-black/40 flex flex-col sm:flex-row items-center justify-between gap-4"
                 >
                   <div className="flex items-center gap-3.5">
-                    <div className="w-10 h-10 rounded-lg bg-gradient-to-tr from-indigo-500/20 to-violet-500/20 flex items-center justify-center border border-indigo-500/10">
-                      <ShieldCheck className="w-5 h-5 text-indigo-400" />
+                    <div className="w-10 h-10 rounded-lg bg-white/10 flex items-center justify-center border border-white/20">
+                      <ShieldCheck className="w-5 h-5 text-white" />
                     </div>
                     <div>
-                      <h4 className="text-xs font-bold text-slate-200">Rendered Successfully!</h4>
-                      <p className="text-[10px] text-slate-500 mt-0.5">H.264 MP4 with matched {targetLang} voice</p>
+                      <h4 className="text-xs font-bold text-white">Rendered Successfully!</h4>
+                      <p className="text-[10px] text-zinc-400 mt-0.5">H.264 MP4 with matched {targetLang} voice</p>
                     </div>
                   </div>
 
@@ -1026,7 +1026,7 @@ function App() {
                     download={`translated_${file?.name || 'video.mp4'}`}
                     target="_blank"
                     rel="noreferrer"
-                    className="flex items-center gap-2.5 px-6 py-3 bg-gradient-to-r from-indigo-500 to-violet-500 hover:from-indigo-400 hover:to-violet-400 rounded-xl text-xs font-bold text-white shadow-lg shadow-indigo-500/20 transition-all select-none"
+                    className="flex items-center gap-2.5 px-6 py-3 bg-white hover:bg-zinc-200 rounded-xl text-xs font-bold text-black shadow-lg shadow-white/20 transition-all select-none"
                   >
                     <Download className="w-4 h-4" />
                     <span>Download Best Video</span>
@@ -1048,7 +1048,7 @@ function App() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.25 }}
-            className="fixed inset-0 z-50 bg-black/70 backdrop-blur-md flex items-center justify-center p-4"
+            className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4"
             onClick={(e) => { if (e.target === e.currentTarget) setShowKeysDrawer(false) }}
           >
             <motion.div 
@@ -1056,22 +1056,22 @@ function App() {
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.92, y: 20 }}
               transition={{ type: 'spring', stiffness: 350, damping: 25 }}
-              className="glass-panel w-full max-w-md rounded-2xl overflow-hidden shadow-2xl border border-white/[0.06]"
+              className="glass-panel w-full max-w-md rounded-2xl overflow-hidden shadow-2xl border border-white/[0.1]"
             >
               
               {/* Drawer Header */}
-              <div className="px-6 py-4 bg-black/30 border-b border-white/[0.04] flex items-center justify-between">
+              <div className="px-6 py-4 bg-black/40 border-b border-white/[0.06] flex items-center justify-between">
                 <div className="flex items-center gap-2.5">
-                  <div className="w-7 h-7 rounded-lg bg-indigo-500/10 flex items-center justify-center">
-                    <Settings className="w-3.5 h-3.5 text-indigo-400" />
+                  <div className="w-7 h-7 rounded-lg bg-white/10 flex items-center justify-center border border-white/20">
+                    <Settings className="w-3.5 h-3.5 text-white" />
                   </div>
-                  <h3 className="text-sm font-bold text-slate-200">API Configuration</h3>
+                  <h3 className="text-sm font-bold text-white">API Configuration</h3>
                 </div>
                 <motion.button 
                   whileHover={{ scale: 1.1, rotate: 90 }}
                   whileTap={{ scale: 0.9 }}
                   onClick={() => setShowKeysDrawer(false)}
-                  className="w-7 h-7 rounded-lg bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.06] text-slate-400 hover:text-slate-200 flex items-center justify-center transition-all cursor-pointer"
+                  className="w-7 h-7 rounded-lg bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.1] text-zinc-400 hover:text-white flex items-center justify-center transition-all cursor-pointer"
                 >
                   <X className="w-3.5 h-3.5" />
                 </motion.button>
@@ -1079,53 +1079,53 @@ function App() {
 
               {/* Drawer Form */}
               <form onSubmit={handleSaveKeys} className="p-6 flex flex-col gap-4">
-                <p className="text-[10px] text-slate-500 leading-relaxed mb-1">
-                  Enter your cloud provider credentials to activate <strong className="text-slate-300">Live AI Mode</strong>. Keys stay in your browser's local storage — never uploaded.
+                <p className="text-[10px] text-zinc-400 leading-relaxed mb-1">
+                  Enter your cloud provider credentials to activate <strong className="text-white">Live AI Mode</strong>. Keys stay in your browser's local storage — never uploaded.
                 </p>
 
                 {/* OpenAI Key */}
                 <div>
-                  <label className="text-[9px] font-bold text-slate-500 uppercase tracking-[0.15em] block mb-1.5">OpenAI API Key</label>
+                  <label className="text-[9px] font-bold text-zinc-500 uppercase tracking-[0.15em] block mb-1.5">OpenAI API Key</label>
                   <input 
                     type="password" 
                     value={apiKeys.openai}
                     onChange={(e) => setApiKeys({ ...apiKeys, openai: e.target.value })}
                     placeholder="sk-proj-..."
-                    className="w-full bg-white/[0.03] border border-white/[0.06] hover:border-white/[0.1] focus:border-indigo-500/40 rounded-xl px-3.5 py-2.5 text-xs text-slate-200 outline-none transition-all placeholder:text-slate-600"
+                    className="w-full bg-black/50 border border-white/[0.1] hover:border-white/[0.2] focus:border-white/50 rounded-xl px-3.5 py-2.5 text-xs text-white outline-none transition-all placeholder:text-zinc-600"
                   />
                 </div>
 
                 {/* ElevenLabs Key */}
                 <div>
-                  <label className="text-[9px] font-bold text-slate-500 uppercase tracking-[0.15em] block mb-1.5">ElevenLabs API Key</label>
+                  <label className="text-[9px] font-bold text-zinc-500 uppercase tracking-[0.15em] block mb-1.5">ElevenLabs API Key</label>
                   <input 
                     type="password" 
                     value={apiKeys.elevenlabs}
                     onChange={(e) => setApiKeys({ ...apiKeys, elevenlabs: e.target.value })}
                     placeholder="eleven-key-..."
-                    className="w-full bg-white/[0.03] border border-white/[0.06] hover:border-white/[0.1] focus:border-indigo-500/40 rounded-xl px-3.5 py-2.5 text-xs text-slate-200 outline-none transition-all placeholder:text-slate-600"
+                    className="w-full bg-black/50 border border-white/[0.1] hover:border-white/[0.2] focus:border-white/50 rounded-xl px-3.5 py-2.5 text-xs text-white outline-none transition-all placeholder:text-zinc-600"
                   />
                 </div>
 
                 {/* Replicate Key */}
                 <div>
-                  <label className="text-[9px] font-bold text-slate-500 uppercase tracking-[0.15em] block mb-1.5">Replicate Token</label>
+                  <label className="text-[9px] font-bold text-zinc-500 uppercase tracking-[0.15em] block mb-1.5">Replicate Token</label>
                   <input 
                     type="password" 
                     value={apiKeys.replicate}
                     onChange={(e) => setApiKeys({ ...apiKeys, replicate: e.target.value })}
                     placeholder="r8_..."
-                    className="w-full bg-white/[0.03] border border-white/[0.06] hover:border-white/[0.1] focus:border-indigo-500/40 rounded-xl px-3.5 py-2.5 text-xs text-slate-200 outline-none transition-all placeholder:text-slate-600"
+                    className="w-full bg-black/50 border border-white/[0.1] hover:border-white/[0.2] focus:border-white/50 rounded-xl px-3.5 py-2.5 text-xs text-white outline-none transition-all placeholder:text-zinc-600"
                   />
                 </div>
 
-                <div className="mt-3 flex items-center justify-end gap-3 border-t border-white/[0.04] pt-4">
+                <div className="mt-3 flex items-center justify-end gap-3 border-t border-white/[0.06] pt-4">
                   <motion.button 
                     whileHover={{ scale: 1.03 }}
                     whileTap={{ scale: 0.97 }}
                     type="button"
                     onClick={() => setShowKeysDrawer(false)}
-                    className="px-4 py-2.5 border border-white/[0.06] hover:border-white/[0.1] rounded-xl text-xs font-bold text-slate-400 transition-all cursor-pointer hover:bg-white/[0.03]"
+                    className="px-4 py-2.5 border border-white/[0.1] hover:border-white/[0.2] rounded-xl text-xs font-bold text-zinc-400 hover:text-white transition-all cursor-pointer bg-transparent"
                   >
                     Cancel
                   </motion.button>
@@ -1133,7 +1133,7 @@ function App() {
                     whileHover={{ scale: 1.03, y: -1 }}
                     whileTap={{ scale: 0.97 }}
                     type="submit"
-                    className="px-5 py-2.5 bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white rounded-xl text-xs font-bold transition-all cursor-pointer shadow-lg shadow-indigo-500/15"
+                    className="px-5 py-2.5 bg-white hover:bg-zinc-200 text-black rounded-xl text-xs font-bold transition-all cursor-pointer shadow-lg shadow-white/20"
                   >
                     Save Settings
                   </motion.button>
@@ -1149,7 +1149,7 @@ function App() {
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ delay: 0.5 }}
-        className="relative z-10 py-5 text-center text-[10px] text-slate-600 border-t border-white/[0.03] bg-black/20"
+        className="relative z-10 py-5 text-center text-[10px] text-zinc-600 border-t border-white/[0.04] bg-black/40"
       >
         <p className="tracking-wide">© {new Date().getFullYear()} SyncVox AI — FastAPI · Whisper · GPT-4 · FFmpeg</p>
       </motion.footer>
