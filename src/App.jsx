@@ -17,22 +17,114 @@ import {
   ChevronRight,
   ShieldCheck,
   Zap,
-  Flame
+  Flame,
+  FileVideo,
+  Mic,
+  Globe,
+  Wand2,
+  Film,
+  Layers,
+  X,
+  ChevronDown,
+  AlertTriangle
 } from 'lucide-react'
+import { motion, AnimatePresence } from 'framer-motion'
 import confetti from 'canvas-confetti'
 
 const LANGUAGES = [
-  { code: 'Spanish', name: 'Spanish (Español)', native: 'Español' },
-  { code: 'French', name: 'French (Français)', native: 'Français' },
-  { code: 'German', name: 'German (Deutsch)', native: 'Deutsch' },
-  { code: 'Italian', name: 'Italian (Italiano)', native: 'Italiano' },
-  { code: 'Portuguese', name: 'Portuguese (Português)', native: 'Português' }
+  { code: 'Spanish', name: 'Spanish (Español)', native: 'Español', flag: '🇪🇸' },
+  { code: 'French', name: 'French (Français)', native: 'Français', flag: '🇫🇷' },
+  { code: 'German', name: 'German (Deutsch)', native: 'Deutsch', flag: '🇩🇪' },
+  { code: 'Italian', name: 'Italian (Italiano)', native: 'Italiano', flag: '🇮🇹' },
+  { code: 'Portuguese', name: 'Portuguese (Português)', native: 'Português', flag: '🇵🇹' }
 ]
 
 const backend_url = 'http://127.0.0.1:8000'
 
+/* ────── Step icon mapping ────── */
+const STEP_ICONS = {
+  extract_audio: Mic,
+  transcribe: FileVideo,
+  translate: Globe,
+  generate_voice: Volume2,
+  render_dubbed: Film,
+  lip_sync: Wand2
+}
+
+/* ────── Framer Motion Variants ────── */
+const containerVariants = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: { staggerChildren: 0.06, delayChildren: 0.1 }
+  }
+}
+
+const itemVariants = {
+  hidden: { opacity: 0, y: 16, scale: 0.98 },
+  visible: { 
+    opacity: 1, y: 0, scale: 1,
+    transition: { type: 'spring', stiffness: 300, damping: 24 }
+  }
+}
+
+const fadeSlide = {
+  initial: { opacity: 0, y: 20 },
+  animate: { opacity: 1, y: 0 },
+  exit: { opacity: 0, y: -12 },
+  transition: { type: 'spring', stiffness: 260, damping: 20 }
+}
+
+const scaleIn = {
+  initial: { opacity: 0, scale: 0.92 },
+  animate: { opacity: 1, scale: 1 },
+  exit: { opacity: 0, scale: 0.92 },
+  transition: { type: 'spring', stiffness: 300, damping: 25 }
+}
+
+/* ────── Circular Progress Ring ────── */
+function ProgressRing({ progress, size = 52, stroke = 4 }) {
+  const radius = (size - stroke) / 2
+  const circumference = 2 * Math.PI * radius
+  const offset = circumference - (progress / 100) * circumference
+
+  return (
+    <svg width={size} height={size} className="transform -rotate-90">
+      <defs>
+        <linearGradient id="progressGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stopColor="#6366f1" />
+          <stop offset="50%" stopColor="#8b5cf6" />
+          <stop offset="100%" stopColor="#06b6d4" />
+        </linearGradient>
+      </defs>
+      <circle
+        cx={size / 2}
+        cy={size / 2}
+        r={radius}
+        fill="none"
+        className="progress-ring-bg"
+        strokeWidth={stroke}
+      />
+      <circle
+        cx={size / 2}
+        cy={size / 2}
+        r={radius}
+        fill="none"
+        className="progress-ring-fill"
+        strokeWidth={stroke}
+        strokeDasharray={circumference}
+        strokeDashoffset={offset}
+      />
+    </svg>
+  )
+}
+
+/* ════════════════════════════════════════════
+   Main Application Component
+   ════════════════════════════════════════════ */
+
 function App() {
-  // Application State
+  // Application State — IDENTICAL to original
   const [file, setFile] = useState(null)
   const [uploading, setUploading] = useState(false)
   const [uploadProgress, setUploadProgress] = useState(0)
@@ -40,7 +132,7 @@ function App() {
   const [status, setStatus] = useState('idle') // 'idle', 'processing', 'completed', 'failed'
   const [pipelineProgress, setPipelineProgress] = useState(0)
   
-  // Pipeline steps state
+  // Pipeline steps state — IDENTICAL
   const [steps, setSteps] = useState({
     extract_audio: { status: 'pending', progress: 0, message: 'Waiting...', label: 'Audio Extraction' },
     transcribe: { status: 'pending', progress: 0, message: 'Waiting...', label: 'Whisper Transcription' },
@@ -50,17 +142,17 @@ function App() {
     lip_sync: { status: 'pending', progress: 0, message: 'Waiting...', label: 'AI Lip-Sync (Optional)' }
   })
 
-  // Transcripts & Translations
+  // Transcripts & Translations — IDENTICAL
   const [transcript, setTranscript] = useState('')
   const [translation, setTranslation] = useState('')
   const [audioUrls, setAudioUrls] = useState({ original: '', translated: '' })
   
-  // Video URLs
+  // Video URLs — IDENTICAL
   const [originalVideoUrl, setOriginalVideoUrl] = useState('')
   const [translatedVideoUrl, setTranslatedVideoUrl] = useState('')
   const [lipSyncedVideoUrl, setLipSyncedVideoUrl] = useState('')
 
-  // Configurations
+  // Configurations — IDENTICAL
   const [targetLang, setTargetLang] = useState('Spanish')
   const [voiceId, setVoiceId] = useState('male')
   const [enableLipSync, setEnableLipSync] = useState(false)
@@ -71,7 +163,7 @@ function App() {
     replicate: localStorage.getItem('api_replicate') || ''
   })
   
-  // UI States
+  // UI States — IDENTICAL
   const [showKeysDrawer, setShowKeysDrawer] = useState(false)
   const [isDragging, setIsDragging] = useState(false)
   const [activeTab, setActiveTab] = useState('pipeline') // 'pipeline' | 'results'
@@ -81,7 +173,8 @@ function App() {
   const fileInputRef = useRef(null)
   const pollIntervalRef = useRef(null)
 
-  // Save API keys to local storage
+  // ═══ BUSINESS LOGIC — 100% IDENTICAL TO ORIGINAL ═══
+
   const handleSaveKeys = (e) => {
     e.preventDefault()
     localStorage.setItem('api_openai', apiKeys.openai)
@@ -89,19 +182,16 @@ function App() {
     localStorage.setItem('api_replicate', apiKeys.replicate)
     setShowKeysDrawer(false)
     
-    // Automatically turn off demo mode if they provide key
     if (apiKeys.openai || apiKeys.elevenlabs || apiKeys.replicate) {
       setIsDemo(false)
     }
   }
 
-  // Trigger file dialog
   const triggerFileDialog = () => {
     if (status === 'processing') return
     fileInputRef.current.click()
   }
 
-  // Handle Drag/Drop Events
   const handleDragOver = (e) => {
     e.preventDefault()
     if (status === 'processing') return
@@ -130,17 +220,14 @@ function App() {
     }
   }
 
-  // Handle selected file
   const handleFileSelected = (selectedFile) => {
     if (!selectedFile.type.startsWith('video/')) {
       alert('Please upload a valid video file (MP4, QuickTime, AVI, etc.)')
       return
     }
     setFile(selectedFile)
-    // Clear previous sessions
     resetState()
     
-    // Create preview URL
     const localUrl = URL.createObjectURL(selectedFile)
     setOriginalVideoUrl(localUrl)
   }
@@ -169,7 +256,6 @@ function App() {
     }
   }
 
-  // Upload video file to server
   const handleUploadAndProcess = async () => {
     if (!file) return
     
@@ -197,7 +283,6 @@ function App() {
       setUploadProgress(100)
       setUploading(false)
       
-      // Immediately trigger processing
       triggerProcessing(uploadData.session_id)
 
     } catch (err) {
@@ -208,7 +293,6 @@ function App() {
     }
   }
 
-  // Start processing pipeline
   const triggerProcessing = async (sid) => {
     setStatus('processing')
     setActiveTab('pipeline')
@@ -236,7 +320,6 @@ function App() {
         throw new Error(errData.detail || 'Failed to start AI translation pipeline.')
       }
 
-      // Start Polling Status
       startStatusPolling(sid)
 
     } catch (err) {
@@ -246,7 +329,6 @@ function App() {
     }
   }
 
-  // Poll status endpoint
   const startStatusPolling = (sid) => {
     if (pollIntervalRef.current) {
       clearInterval(pollIntervalRef.current)
@@ -261,7 +343,6 @@ function App() {
 
         const data = await response.json()
         
-        // Update steps state
         setSteps(data.steps)
         setPipelineProgress(data.progress)
         setStatus(data.status)
@@ -280,7 +361,6 @@ function App() {
           }
           setActiveTab('results')
           
-          // Confetti fire!
           confetti({
             particleCount: 150,
             spread: 80,
@@ -300,7 +380,6 @@ function App() {
     }, 1000)
   }
 
-  // Clean up interval on unmount
   useEffect(() => {
     return () => {
       if (pollIntervalRef.current) {
@@ -309,73 +388,118 @@ function App() {
     }
   }, [])
 
-  return (
-    <div className="relative min-h-screen grid-bg overflow-hidden flex flex-col">
-      {/* Dynamic Glowing Blobs for modern dark backdrop */}
-      <div className="absolute top-[-20%] left-[-10%] w-[500px] h-[500px] bg-indigo-900/15 rounded-full filter blur-[120px] animate-pulse-glow"></div>
-      <div className="absolute bottom-[-10%] right-[-10%] w-[600px] h-[600px] bg-purple-950/15 rounded-full filter blur-[150px] animate-pulse-glow" style={{ animationDelay: '3s' }}></div>
+  // ═══ END BUSINESS LOGIC ═══
 
-      {/* Header */}
-      <header className="relative z-10 glass-panel border-b border-slate-800/60 sticky top-0 px-6 py-4 flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-500 via-purple-500 to-pink-500 flex items-center justify-center glow-purple">
+  const selectedLang = LANGUAGES.find(l => l.code === targetLang)
+
+  return (
+    <div className="relative min-h-screen grid-bg overflow-hidden flex flex-col noise-overlay">
+      {/* ═══ Ambient Background Orbs ═══ */}
+      <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden">
+        <div className="absolute top-[-15%] left-[-8%] w-[500px] h-[500px] bg-indigo-600/8 rounded-full filter blur-[140px] animate-orb-drift" />
+        <div className="absolute bottom-[-10%] right-[-5%] w-[550px] h-[550px] bg-violet-600/6 rounded-full filter blur-[160px] animate-orb-drift" style={{ animationDelay: '-7s' }} />
+        <div className="absolute top-[40%] left-[60%] w-[300px] h-[300px] bg-cyan-500/4 rounded-full filter blur-[120px] animate-orb-drift" style={{ animationDelay: '-14s' }} />
+      </div>
+
+      {/* ═══ Animated Gradient Accent Bar (top of page) ═══ */}
+      <div className="gradient-accent-bar w-full fixed top-0 z-50" />
+
+      {/* ═══ Header ═══ */}
+      <motion.header 
+        initial={{ opacity: 0, y: -20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.5, ease: [0.23, 1, 0.32, 1] }}
+        className="relative z-20 glass-panel border-b border-white/[0.03] sticky top-[3px] px-5 md:px-8 py-3.5 flex items-center justify-between"
+      >
+        <div className="flex items-center gap-3.5">
+          <motion.div 
+            whileHover={{ scale: 1.08, rotate: 5 }}
+            whileTap={{ scale: 0.95 }}
+            className="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-500 via-violet-500 to-cyan-400 flex items-center justify-center shadow-lg shadow-indigo-500/20"
+          >
             <Sparkles className="w-5 h-5 text-white animate-spin-slow" />
-          </div>
+          </motion.div>
           <div>
-            <h1 className="text-xl font-bold tracking-tight bg-gradient-to-r from-white via-slate-200 to-indigo-300 bg-clip-text text-transparent m-0 flex items-center gap-2">
-              SyncVox AI <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-indigo-500/10 border border-indigo-500/20 text-indigo-400">Beta</span>
+            <h1 className="text-lg font-bold tracking-tight bg-gradient-to-r from-white via-slate-200 to-indigo-300 bg-clip-text text-transparent m-0 flex items-center gap-2">
+              SyncVox AI 
+              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-gradient-to-r from-indigo-500/15 to-violet-500/15 border border-indigo-500/20 text-indigo-400 tracking-wider uppercase">
+                Beta
+              </span>
             </h1>
-            <p className="text-xs text-slate-400">AI Video Translation & Realistic Lip-Sync</p>
+            <p className="text-[11px] text-slate-500 tracking-wide">AI Video Translation & Realistic Lip-Sync</p>
           </div>
         </div>
 
-        <div className="flex items-center gap-4">
-          {/* Demo Engine indicator */}
-          <div 
+        <div className="flex items-center gap-3">
+          {/* Mode Indicator Pill */}
+          <motion.div 
+            whileHover={{ scale: 1.03 }}
+            whileTap={{ scale: 0.97 }}
             onClick={() => setIsDemo(!isDemo)}
-            className={`cursor-pointer hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-lg border text-xs font-medium transition-all ${
+            className={`cursor-pointer hidden sm:flex items-center gap-2 px-3.5 py-2 rounded-xl border text-[11px] font-semibold transition-all duration-300 ${
               isDemo 
-                ? 'bg-amber-500/10 border-amber-500/20 text-amber-400' 
-                : 'bg-emerald-500/10 border-emerald-500/20 text-emerald-400 glow-success'
+                ? 'bg-amber-500/8 border-amber-500/15 text-amber-400/90 hover:bg-amber-500/12' 
+                : 'bg-emerald-500/8 border-emerald-500/15 text-emerald-400/90 hover:bg-emerald-500/12'
             }`}
           >
             <Zap className={`w-3.5 h-3.5 ${isDemo ? '' : 'fill-emerald-400 text-emerald-400'}`} />
-            <span>Mode: {isDemo ? 'Demo (Free / Instant)' : 'Live AI (API Key)'}</span>
-          </div>
+            <span>{isDemo ? 'Demo Mode' : 'Live AI'}</span>
+          </motion.div>
 
-          <button 
+          {/* API Config Button */}
+          <motion.button 
+            whileHover={{ scale: 1.03 }}
+            whileTap={{ scale: 0.97 }}
             onClick={() => setShowKeysDrawer(true)}
-            className="flex items-center gap-2 px-4 py-2 bg-slate-900 border border-slate-800 hover:border-slate-700 active:bg-slate-950 rounded-xl text-xs font-medium text-slate-200 transition-all cursor-pointer"
+            className="flex items-center gap-2 px-4 py-2.5 bg-white/[0.03] border border-white/[0.06] hover:border-white/[0.1] hover:bg-white/[0.05] rounded-xl text-[11px] font-semibold text-slate-300 transition-all duration-300 cursor-pointer"
           >
-            <Settings className="w-4 h-4 text-slate-400" />
-            <span>Configure APIs</span>
-          </button>
+            <Settings className="w-3.5 h-3.5 text-slate-500" />
+            <span className="hidden sm:inline">API Keys</span>
+          </motion.button>
         </div>
-      </header>
+      </motion.header>
 
-      {/* Main Layout Grid */}
-      <main className="relative z-10 flex-1 max-w-7xl w-full mx-auto p-4 md:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+      {/* ═══ Main Layout ═══ */}
+      <main className="relative z-10 flex-1 max-w-[1400px] w-full mx-auto p-4 md:p-6 lg:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8">
         
-        {/* Left Column: Upload & Configure */}
-        <section className="lg:col-span-4 flex flex-col gap-6">
+        {/* ═══ LEFT COLUMN: Upload & Configure ═══ */}
+        <motion.section 
+          variants={containerVariants}
+          initial="hidden"
+          animate="visible"
+          className="lg:col-span-4 flex flex-col gap-5"
+        >
           
-          {/* Video Drag Drop Panel */}
-          <div className="glass-panel rounded-3xl p-5 flex flex-col">
-            <h2 className="text-sm font-semibold text-slate-300 uppercase tracking-wider mb-4 flex items-center gap-2">
-              <Video className="w-4 h-4 text-indigo-400" /> Upload Source
-            </h2>
+          {/* ──── Upload Panel ──── */}
+          <motion.div variants={itemVariants} className="glass-panel glass-panel-hover rounded-2xl p-5 flex flex-col">
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="text-xs font-bold text-slate-400 uppercase tracking-[0.15em] flex items-center gap-2">
+                <div className="w-5 h-5 rounded-md bg-indigo-500/10 flex items-center justify-center">
+                  <Video className="w-3 h-3 text-indigo-400" />
+                </div>
+                Source Video
+              </h2>
+              {file && (
+                <span className="text-[10px] text-emerald-400/80 bg-emerald-500/8 px-2 py-0.5 rounded-full font-semibold flex items-center gap-1">
+                  <CheckCircle2 className="w-3 h-3" /> Ready
+                </span>
+              )}
+            </div>
             
-            <div 
+            {/* Drag-Drop Zone */}
+            <motion.div 
               onClick={triggerFileDialog}
               onDragOver={handleDragOver}
               onDragLeave={handleDragLeave}
               onDrop={handleDrop}
-              className={`relative group cursor-pointer border-2 border-dashed rounded-2xl flex flex-col items-center justify-center p-8 text-center transition-all ${
+              whileHover={{ scale: status === 'processing' ? 1 : 1.01 }}
+              whileTap={{ scale: status === 'processing' ? 1 : 0.99 }}
+              className={`upload-zone relative cursor-pointer border-2 border-dashed rounded-xl flex flex-col items-center justify-center p-7 text-center transition-all duration-400 ${
                 isDragging 
-                  ? 'border-indigo-500 bg-indigo-500/10 scale-[0.99]' 
+                  ? 'border-indigo-500/60 bg-indigo-500/8 scale-[0.99]' 
                   : file 
-                    ? 'border-indigo-500/30 bg-indigo-950/5' 
-                    : 'border-slate-800 hover:border-slate-700 bg-slate-950/20'
+                    ? 'border-indigo-500/20 bg-indigo-950/10' 
+                    : 'border-white/[0.06] hover:border-white/[0.12] bg-white/[0.01]'
               }`}
             >
               <input 
@@ -386,122 +510,145 @@ function App() {
                 accept="video/*" 
               />
               
-              {file ? (
-                <div className="w-full flex flex-col items-center">
-                  <div className="w-12 h-12 rounded-xl bg-indigo-500/10 flex items-center justify-center mb-3">
-                    <CheckCircle2 className="w-6 h-6 text-indigo-400" />
+              <AnimatePresence mode="wait">
+                {file ? (
+                  <motion.div 
+                    key="file-selected"
+                    {...fadeSlide}
+                    className="w-full flex flex-col items-center"
+                  >
+                    <div className="w-11 h-11 rounded-xl bg-gradient-to-tr from-indigo-500/15 to-violet-500/15 flex items-center justify-center mb-3 border border-indigo-500/10">
+                      <CheckCircle2 className="w-5 h-5 text-indigo-400" />
+                    </div>
+                    <p className="text-[11px] font-semibold text-slate-200 truncate max-w-[200px] mb-0.5">{file.name}</p>
+                    <p className="text-[10px] text-slate-500 font-medium">{(file.size / (1024 * 1024)).toFixed(2)} MB</p>
+                    <span className="mt-3 text-[10px] text-indigo-400/80 bg-indigo-500/8 px-3 py-1 rounded-full hover:bg-indigo-500/15 transition-all font-bold uppercase tracking-wider">
+                      Change Video
+                    </span>
+                  </motion.div>
+                ) : (
+                  <motion.div 
+                    key="no-file"
+                    {...fadeSlide}
+                    className="flex flex-col items-center"
+                  >
+                    <div className="w-12 h-12 rounded-xl bg-white/[0.03] border border-white/[0.05] flex items-center justify-center mb-4 transition-all">
+                      <Upload className="w-5 h-5 text-slate-500" />
+                    </div>
+                    <p className="text-sm font-semibold text-slate-300 mb-1">Drop your video here</p>
+                    <p className="text-[11px] text-slate-500 mb-3">MP4, MOV, or AVI up to 50MB</p>
+                    <span className="text-[10px] px-3 py-1 rounded-lg bg-white/[0.04] border border-white/[0.06] text-slate-400 font-medium">
+                      or click to browse
+                    </span>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </motion.div>
+
+            {/* Video Preview */}
+            <AnimatePresence>
+              {file && originalVideoUrl && (
+                <motion.div 
+                  initial={{ opacity: 0, height: 0 }}
+                  animate={{ opacity: 1, height: 'auto' }}
+                  exit={{ opacity: 0, height: 0 }}
+                  transition={{ duration: 0.4, ease: [0.23, 1, 0.32, 1] }}
+                  className="mt-4"
+                >
+                  <div className="video-container bg-black/40 border border-white/[0.04] aspect-video relative">
+                    <video src={originalVideoUrl} controls className="w-full h-full object-cover relative z-[1]" />
+                    <span className="absolute top-2.5 left-2.5 z-[2] text-[9px] bg-black/60 backdrop-blur-md px-2.5 py-1 rounded-lg text-slate-300 border border-white/[0.06] font-semibold tracking-wide">
+                      Original English
+                    </span>
                   </div>
-                  <p className="text-xs font-medium text-slate-200 truncate max-w-[200px] mb-1">{file.name}</p>
-                  <p className="text-[10px] text-slate-400">{(file.size / (1024 * 1024)).toFixed(2)} MB</p>
-                  <span className="mt-3 text-[10px] text-indigo-400 bg-indigo-500/10 px-2.5 py-1 rounded-full hover:bg-indigo-500/20 transition-all font-semibold uppercase">
-                    Change Video
-                  </span>
-                </div>
-              ) : (
-                <div className="flex flex-col items-center">
-                  <div className="w-12 h-12 rounded-xl bg-slate-900 group-hover:bg-indigo-950/50 flex items-center justify-center mb-4 transition-all">
-                    <Upload className="w-5 h-5 text-slate-400 group-hover:text-indigo-400" />
-                  </div>
-                  <p className="text-sm font-medium text-slate-300 mb-1">Drag and drop video</p>
-                  <p className="text-xs text-slate-500 mb-2">MP4, MOV, or AVI up to 50MB</p>
-                  <span className="text-[10px] px-2 py-0.5 rounded bg-slate-800 border border-slate-700 text-slate-400">Or click to browse</span>
-                </div>
+                </motion.div>
               )}
-            </div>
+            </AnimatePresence>
+          </motion.div>
 
-            {/* Quick Player preview if file selected */}
-            {file && originalVideoUrl && (
-              <div className="mt-4 rounded-xl overflow-hidden bg-slate-950/60 border border-slate-900 aspect-video relative">
-                <video src={originalVideoUrl} controls className="w-full h-full object-cover" />
-                <span className="absolute top-2 left-2 text-[10px] bg-slate-900/80 px-2 py-0.5 rounded-full text-slate-300 border border-slate-800">
-                  Original English Video
-                </span>
+          {/* ──── Pipeline Settings Panel ──── */}
+          <motion.div variants={itemVariants} className="glass-panel glass-panel-hover rounded-2xl p-5 flex flex-col">
+            <h2 className="text-xs font-bold text-slate-400 uppercase tracking-[0.15em] mb-5 flex items-center gap-2">
+              <div className="w-5 h-5 rounded-md bg-violet-500/10 flex items-center justify-center">
+                <Sliders className="w-3 h-3 text-violet-400" />
               </div>
-            )}
-          </div>
-
-          {/* Translation Pipeline Preferences */}
-          <div className="glass-panel rounded-3xl p-5 flex flex-col">
-            <h2 className="text-sm font-semibold text-slate-300 uppercase tracking-wider mb-4 flex items-center gap-2">
-              <Sliders className="w-4 h-4 text-purple-400" /> Pipeline Settings
+              Pipeline Settings
             </h2>
 
             {/* Target Language */}
             <div className="mb-4">
-              <label className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider block mb-2">Target Language</label>
+              <label className="text-[10px] font-bold text-slate-500 uppercase tracking-[0.15em] block mb-2">Target Language</label>
               <div className="relative">
                 <select 
                   value={targetLang}
                   onChange={(e) => setTargetLang(e.target.value)}
                   disabled={status === 'processing'}
-                  className="w-full bg-slate-950 border border-slate-800 focus:border-indigo-500 rounded-xl px-3 py-2 text-xs text-slate-200 outline-none transition-all cursor-pointer appearance-none"
+                  className="w-full bg-white/[0.03] border border-white/[0.06] focus:border-indigo-500/50 rounded-xl px-3.5 py-2.5 text-xs text-slate-200 outline-none transition-all cursor-pointer appearance-none hover:bg-white/[0.05] font-medium"
                 >
                   {LANGUAGES.map((lang) => (
                     <option key={lang.code} value={lang.code}>
-                      {lang.name}
+                      {lang.flag} {lang.name}
                     </option>
                   ))}
                 </select>
-                <Languages className="absolute right-3 top-2.5 w-4 h-4 text-slate-500 pointer-events-none" />
+                <ChevronDown className="absolute right-3 top-3 w-3.5 h-3.5 text-slate-500 pointer-events-none" />
               </div>
             </div>
 
             {/* Voice Selection */}
             <div className="mb-5">
-              <label className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider block mb-2">Spanish Voice Clone Style</label>
+              <label className="text-[10px] font-bold text-slate-500 uppercase tracking-[0.15em] block mb-2">Voice Clone</label>
               <div className="grid grid-cols-2 gap-2">
-                <button 
-                  onClick={() => setVoiceId('male')}
-                  disabled={status === 'processing'}
-                  className={`flex items-center justify-center gap-2 px-3 py-2 rounded-xl border text-xs font-medium cursor-pointer transition-all ${
-                    voiceId === 'male' 
-                      ? 'bg-indigo-600/10 border-indigo-500 text-indigo-400' 
-                      : 'bg-slate-950/40 border-slate-800 text-slate-400 hover:border-slate-700'
-                  }`}
-                >
-                  <Volume2 className="w-3.5 h-3.5" />
-                  <span>Adam (Male)</span>
-                </button>
-                <button 
-                  onClick={() => setVoiceId('female')}
-                  disabled={status === 'processing'}
-                  className={`flex items-center justify-center gap-2 px-3 py-2 rounded-xl border text-xs font-medium cursor-pointer transition-all ${
-                    voiceId === 'female' 
-                      ? 'bg-indigo-600/10 border-indigo-500 text-indigo-400' 
-                      : 'bg-slate-950/40 border-slate-800 text-slate-400 hover:border-slate-700'
-                  }`}
-                >
-                  <Volume2 className="w-3.5 h-3.5" />
-                  <span>Rachel (Female)</span>
-                </button>
+                {[
+                  { id: 'male', label: 'Adam', desc: 'Male' },
+                  { id: 'female', label: 'Rachel', desc: 'Female' }
+                ].map(voice => (
+                  <motion.button 
+                    key={voice.id}
+                    whileHover={{ scale: 1.02 }}
+                    whileTap={{ scale: 0.98 }}
+                    onClick={() => setVoiceId(voice.id)}
+                    disabled={status === 'processing'}
+                    className={`flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl border text-[11px] font-semibold cursor-pointer transition-all duration-300 ${
+                      voiceId === voice.id 
+                        ? 'bg-indigo-500/10 border-indigo-500/30 text-indigo-400 shadow-inner shadow-indigo-500/5' 
+                        : 'bg-white/[0.02] border-white/[0.05] text-slate-400 hover:border-white/[0.1] hover:bg-white/[0.04]'
+                    }`}
+                  >
+                    <Volume2 className="w-3.5 h-3.5" />
+                    <span>{voice.label} ({voice.desc})</span>
+                  </motion.button>
+                ))}
               </div>
             </div>
 
-            {/* Mode switch helper in Settings drawer block */}
-            <div className="mb-5 p-3 rounded-xl bg-slate-950/50 border border-slate-900 flex flex-col gap-2">
+            {/* Mode Switch Panel */}
+            <div className="mb-4 p-3.5 rounded-xl bg-white/[0.02] border border-white/[0.04] flex flex-col gap-2">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-slate-300">Run Mode:</span>
-                <button 
+                <span className="text-[11px] font-bold text-slate-300">Engine Mode</span>
+                <motion.button 
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.95 }}
                   onClick={() => setIsDemo(!isDemo)}
-                  className={`text-[10px] px-2 py-0.5 rounded-full font-bold cursor-pointer transition-all ${
-                    isDemo ? 'bg-amber-500/20 text-amber-400' : 'bg-emerald-500/20 text-emerald-400'
+                  className={`text-[9px] px-2.5 py-1 rounded-full font-bold cursor-pointer transition-all duration-300 uppercase tracking-wider ${
+                    isDemo ? 'bg-amber-500/15 text-amber-400 border border-amber-500/15' : 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/15'
                   }`}
                 >
-                  {isDemo ? 'DEMO MODE' : 'LIVE AI MODE'}
-                </button>
+                  {isDemo ? 'Demo' : 'Live AI'}
+                </motion.button>
               </div>
-              <p className="text-[10px] text-slate-400 leading-relaxed">
+              <p className="text-[10px] text-slate-500 leading-relaxed">
                 {isDemo 
-                  ? 'Currently running with free gTTS translation fallback. Video audio is swapped via FFmpeg. Zero setup or keys required!'
-                  : 'Currently configured to call OpenAI Whisper/GPT, ElevenLabs, and Replicate cloud services.'}
+                  ? 'Free gTTS fallback — zero setup required.' 
+                  : 'OpenAI Whisper + GPT, ElevenLabs, Replicate cloud.'}
               </p>
             </div>
 
-            {/* Enable AI Lip Sync */}
-            <div className="mb-6 flex items-center justify-between p-3 bg-slate-950/50 border border-slate-900 rounded-xl">
+            {/* Lip Sync Toggle */}
+            <div className="mb-5 flex items-center justify-between p-3.5 bg-white/[0.02] border border-white/[0.04] rounded-xl">
               <div className="flex flex-col">
-                <span className="text-[11px] font-semibold text-slate-300">Enable AI Lip Sync (Experimental)</span>
-                <span className="text-[9px] text-slate-500 mt-0.5">Applies MuseTalk lip synchronization after dubbing</span>
+                <span className="text-[11px] font-bold text-slate-300">AI Lip Sync</span>
+                <span className="text-[9px] text-slate-500 mt-0.5">MuseTalk post-processing</span>
               </div>
               <label className="relative inline-flex items-center cursor-pointer">
                 <input 
@@ -511,396 +658,501 @@ function App() {
                   onChange={() => setEnableLipSync(!enableLipSync)}
                   disabled={status === 'processing'}
                 />
-                <div className="w-9 h-5 bg-slate-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-slate-300 after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-indigo-500"></div>
+                <div className="w-10 h-[22px] bg-white/[0.06] peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[3px] after:left-[3px] after:bg-slate-400 after:border-slate-400 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-indigo-500/60 peer-checked:after:bg-white" />
               </label>
             </div>
 
-            {/* Run Button */}
-            <button 
+            {/* Process Button */}
+            <motion.button 
+              whileHover={file && status !== 'processing' && !uploading ? { scale: 1.02, y: -1 } : {}}
+              whileTap={file && status !== 'processing' && !uploading ? { scale: 0.98 } : {}}
               onClick={handleUploadAndProcess}
               disabled={!file || status === 'processing' || uploading}
-              className={`w-full py-3.5 rounded-xl font-semibold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer glow-primary ${
+              className={`btn-primary w-full py-3.5 rounded-xl font-bold text-xs flex items-center justify-center gap-2.5 transition-all duration-300 cursor-pointer ${
                 !file 
-                  ? 'bg-slate-800 border border-slate-700/60 text-slate-500 cursor-not-allowed' 
+                  ? 'bg-white/[0.04] border border-white/[0.06] text-slate-600 cursor-not-allowed' 
                   : status === 'processing' 
-                    ? 'bg-indigo-600/20 border border-indigo-500/30 text-indigo-400'
-                    : 'bg-indigo-600 hover:bg-indigo-500 text-white hover:scale-[1.01] active:scale-[0.99]'
+                    ? 'bg-indigo-600/15 border border-indigo-500/20 text-indigo-400'
+                    : 'bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white shadow-lg shadow-indigo-500/20'
               }`}
             >
               {uploading ? (
                 <>
                   <RefreshCw className="w-4 h-4 animate-spin" />
-                  <span>Uploading Video ({uploadProgress}%)</span>
+                  <span>Uploading ({uploadProgress}%)</span>
                 </>
               ) : status === 'processing' ? (
                 <>
                   <RefreshCw className="w-4 h-4 animate-spin" />
-                  <span>Processing... ({pipelineProgress}%)</span>
+                  <span>Processing… ({pipelineProgress}%)</span>
                 </>
               ) : (
                 <>
                   <Sparkles className="w-4 h-4" />
-                  <span>Translate & Lip-Sync Video</span>
+                  <span>Translate & Lip-Sync</span>
                 </>
               )}
-            </button>
+            </motion.button>
 
-            {errorMsg && (
-              <div className="mt-4 p-3 rounded-xl bg-rose-500/10 border border-rose-500/20 flex gap-2 text-rose-400 text-xs">
-                <XCircle className="w-4 h-4 flex-shrink-0 mt-0.5" />
-                <p>{errorMsg}</p>
-              </div>
-            )}
-          </div>
+            {/* Error Message */}
+            <AnimatePresence>
+              {errorMsg && (
+                <motion.div 
+                  {...fadeSlide}
+                  className="mt-4 p-3.5 rounded-xl bg-rose-500/8 border border-rose-500/15 flex gap-2.5 text-rose-400 text-xs"
+                >
+                  <XCircle className="w-4 h-4 flex-shrink-0 mt-0.5" />
+                  <p className="font-medium">{errorMsg}</p>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </motion.div>
 
-        </section>
+        </motion.section>
 
-        {/* Right Column: Processing Pipeline or Preview results */}
-        <section className="lg:col-span-8 flex flex-col gap-6">
+        {/* ═══ RIGHT COLUMN: Pipeline / Results ═══ */}
+        <motion.section 
+          initial={{ opacity: 0, x: 20 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ duration: 0.6, delay: 0.15, ease: [0.23, 1, 0.32, 1] }}
+          className="lg:col-span-8 flex flex-col gap-5"
+        >
           
-          {/* Navigation tabs */}
-          <div className="flex bg-slate-950/60 border border-slate-900 rounded-2xl p-1.5 self-start">
-            <button 
-              onClick={() => setActiveTab('pipeline')}
-              className={`px-5 py-2.5 rounded-xl text-xs font-semibold flex items-center gap-2 cursor-pointer transition-all ${
-                activeTab === 'pipeline' 
-                  ? 'bg-indigo-600 text-white font-bold' 
-                  : 'text-slate-400 hover:text-slate-200'
-              }`}
-            >
-              <RefreshCw className={`w-3.5 h-3.5 ${status === 'processing' ? 'animate-spin' : ''}`} />
-              <span>Processing Engine</span>
-            </button>
-            <button 
-              onClick={() => {
-                if (!translatedVideoUrl) {
-                  alert('Render final video first to view results!')
-                  return
-                }
-                setActiveTab('results')
-              }}
-              disabled={!translatedVideoUrl}
-              className={`px-5 py-2.5 rounded-xl text-xs font-semibold flex items-center gap-2 cursor-pointer transition-all ${
-                !translatedVideoUrl 
-                  ? 'opacity-40 cursor-not-allowed' 
-                  : activeTab === 'results' 
-                    ? 'bg-indigo-600 text-white font-bold glow-primary' 
-                    : 'text-slate-400 hover:text-slate-200'
-              }`}
-            >
-              <Video className="w-3.5 h-3.5" />
-              <span>Results & Preview</span>
-            </button>
+          {/* ──── Tab Navigation ──── */}
+          <div className="flex bg-white/[0.02] border border-white/[0.04] rounded-xl p-1 self-start">
+            {[
+              { key: 'pipeline', icon: RefreshCw, label: 'Processing', spinning: status === 'processing' },
+              { key: 'results', icon: Video, label: 'Results', disabled: !translatedVideoUrl }
+            ].map(tab => (
+              <motion.button
+                key={tab.key}
+                whileHover={{ scale: 1.02 }}
+                whileTap={{ scale: 0.98 }}
+                onClick={() => {
+                  if (tab.key === 'results' && !translatedVideoUrl) return
+                  setActiveTab(tab.key)
+                }}
+                disabled={tab.disabled}
+                className={`relative px-5 py-2.5 rounded-lg text-[11px] font-bold flex items-center gap-2 cursor-pointer transition-all duration-300 ${
+                  tab.disabled 
+                    ? 'opacity-30 cursor-not-allowed' 
+                    : activeTab === tab.key 
+                      ? 'text-white' 
+                      : 'text-slate-500 hover:text-slate-300'
+                }`}
+              >
+                {activeTab === tab.key && (
+                  <motion.div
+                    layoutId="activeTab"
+                    className="absolute inset-0 bg-gradient-to-r from-indigo-600/80 to-violet-600/80 rounded-lg"
+                    transition={{ type: 'spring', stiffness: 400, damping: 30 }}
+                  />
+                )}
+                <span className="relative z-10 flex items-center gap-2">
+                  <tab.icon className={`w-3.5 h-3.5 ${tab.spinning ? 'animate-spin' : ''}`} />
+                  {tab.label}
+                </span>
+              </motion.button>
+            ))}
           </div>
 
-          {activeTab === 'pipeline' ? (
-            /* PIPELINE VIEW */
-            <div className="glass-panel rounded-3xl p-6 flex flex-col flex-1">
-              
-              {/* Progress Summary */}
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 border-b border-slate-800/60 pb-5">
-                <div>
-                  <h3 className="text-base font-bold text-slate-200">Execution Pipeline</h3>
-                  <p className="text-xs text-slate-400">Step-by-step progress visualizer</p>
+          {/* ──── Tab Content ──── */}
+          <AnimatePresence mode="wait">
+            {activeTab === 'pipeline' ? (
+              /* ══════ PIPELINE VIEW ══════ */
+              <motion.div 
+                key="pipeline"
+                {...scaleIn}
+                className="glass-panel rounded-2xl p-6 flex flex-col flex-1"
+              >
+                {/* Progress Summary Header */}
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-5 border-b border-white/[0.04]">
+                  <div>
+                    <h3 className="text-sm font-bold text-slate-200 flex items-center gap-2">
+                      <Layers className="w-4 h-4 text-indigo-400" />
+                      Execution Pipeline
+                    </h3>
+                    <p className="text-[11px] text-slate-500 mt-0.5">Step-by-step AI processing</p>
+                  </div>
+
+                  <div className="flex items-center gap-4">
+                    <div className="text-right">
+                      <span className="text-[9px] text-slate-500 font-bold uppercase tracking-wider block">Progress</span>
+                      <span className="text-xl font-extrabold bg-gradient-to-r from-indigo-400 to-violet-400 bg-clip-text text-transparent">{pipelineProgress}%</span>
+                    </div>
+                    <ProgressRing progress={pipelineProgress} />
+                  </div>
                 </div>
 
-                <div className="flex items-center gap-3">
-                  <div className="text-right">
-                    <span className="text-[10px] text-slate-400 font-medium block">Overall Progress</span>
-                    <span className="text-lg font-extrabold text-indigo-400">{pipelineProgress}%</span>
-                  </div>
-                  <div className="w-24 h-2 bg-slate-900 border border-slate-800 rounded-full overflow-hidden">
-                    <div 
-                      className="h-full bg-gradient-to-r from-indigo-500 to-purple-500 transition-all duration-300"
-                      style={{ width: `${pipelineProgress}%` }}
-                    />
-                  </div>
-                </div>
-              </div>
+                {/* Steps Grid */}
+                <motion.div 
+                  variants={containerVariants}
+                  initial="hidden"
+                  animate="visible"
+                  className="grid grid-cols-1 md:grid-cols-2 gap-3 flex-1"
+                >
+                  {Object.entries(steps).map(([key, step], index) => {
+                    if (key === 'lip_sync' && !enableLipSync && status === 'idle') return null;
+                    const isPending = step.status === 'pending'
+                    const isProcessing = step.status === 'processing'
+                    const isCompleted = step.status === 'completed'
+                    const isSkipped = step.status === 'skipped'
+                    const isFailed = step.status === 'failed'
+                    const StepIcon = STEP_ICONS[key] || Clock
 
-              {/* Steps Layout Grid */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 flex-1">
-                {Object.entries(steps).map(([key, step], index) => {
-                  if (key === 'lip_sync' && !enableLipSync && status === 'idle') return null;
-                  const isPending = step.status === 'pending'
-                  const isProcessing = step.status === 'processing'
-                  const isCompleted = step.status === 'completed'
-                  const isSkipped = step.status === 'skipped'
-                  const isFailed = step.status === 'failed'
-
-                  return (
-                    <div 
-                      key={key}
-                      className={`relative border rounded-2xl p-4 flex gap-4 transition-all duration-300 ${
-                        isProcessing 
-                          ? 'bg-indigo-950/10 border-indigo-500/50 glow-purple' 
-                          : isCompleted || isSkipped
-                            ? 'bg-emerald-950/5 border-emerald-500/20' 
-                            : isFailed 
-                              ? 'bg-rose-950/5 border-rose-500/20' 
-                              : 'bg-slate-950/20 border-slate-900'
-                      } ${isSkipped ? 'opacity-60' : ''}`}
-                    >
-                      {/* Step Number Overlay */}
-                      <span className="absolute top-3 right-4 text-[10px] font-bold text-slate-600">
-                        0{index + 1}
-                      </span>
-
-                      {/* Icon Container */}
-                      <div className="flex-shrink-0">
-                        <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${
+                    return (
+                      <motion.div 
+                        key={key}
+                        variants={itemVariants}
+                        className={`step-card relative border rounded-xl p-4 flex gap-3.5 ${
                           isProcessing 
-                            ? 'bg-indigo-500/20 text-indigo-400' 
+                            ? 'bg-indigo-500/5 border-indigo-500/20' 
                             : isCompleted || isSkipped
-                              ? 'bg-emerald-500/20 text-emerald-400 glow-success' 
+                              ? 'bg-emerald-500/3 border-emerald-500/10' 
                               : isFailed 
-                                ? 'bg-rose-500/20 text-rose-400' 
-                                : 'bg-slate-900 text-slate-500'
-                        }`}>
-                          {isCompleted || isSkipped ? (
-                            <CheckCircle2 className="w-5 h-5 text-emerald-400" />
-                          ) : isFailed ? (
-                            <XCircle className="w-5 h-5 text-rose-400" />
-                          ) : isProcessing ? (
-                            <RefreshCw className="w-5 h-5 text-indigo-400 animate-spin" />
-                          ) : (
-                            <Clock className="w-5 h-5 text-slate-500" />
+                                ? 'bg-rose-500/3 border-rose-500/10' 
+                                : 'bg-white/[0.01] border-white/[0.04]'
+                        } ${isSkipped ? 'opacity-50' : ''}`}
+                      >
+                        {/* Step Number */}
+                        <span className="absolute top-3 right-3.5 text-[9px] font-bold text-slate-700 tabular-nums">
+                          {String(index + 1).padStart(2, '0')}
+                        </span>
+
+                        {/* Step Icon */}
+                        <div className="flex-shrink-0">
+                          <motion.div 
+                            animate={isProcessing ? { scale: [1, 1.05, 1] } : {}}
+                            transition={{ repeat: Infinity, duration: 2 }}
+                            className={`w-9 h-9 rounded-lg flex items-center justify-center ${
+                              isProcessing 
+                                ? 'bg-indigo-500/15 text-indigo-400' 
+                                : isCompleted || isSkipped
+                                  ? 'bg-emerald-500/15 text-emerald-400' 
+                                  : isFailed 
+                                    ? 'bg-rose-500/15 text-rose-400' 
+                                    : 'bg-white/[0.04] text-slate-600'
+                            }`}
+                          >
+                            {isCompleted || isSkipped ? (
+                              <CheckCircle2 className="w-4 h-4" />
+                            ) : isFailed ? (
+                              <XCircle className="w-4 h-4" />
+                            ) : isProcessing ? (
+                              <RefreshCw className="w-4 h-4 animate-spin" />
+                            ) : (
+                              <StepIcon className="w-4 h-4" />
+                            )}
+                          </motion.div>
+                        </div>
+
+                        {/* Step Content */}
+                        <div className="flex-1 min-w-0">
+                          <h4 className={`text-[11px] font-bold ${
+                            isProcessing ? 'text-indigo-300' : isCompleted ? 'text-emerald-300' : isFailed ? 'text-rose-300' : 'text-slate-400'
+                          }`}>{step.label}</h4>
+                          
+                          <p className="text-[10px] text-slate-500 truncate mt-0.5">
+                            {step.message}
+                          </p>
+
+                          {/* Step progress bar */}
+                          {isProcessing && (
+                            <div className="w-full h-1 bg-white/[0.04] rounded-full overflow-hidden mt-2.5">
+                              <motion.div 
+                                className="h-full animate-shimmer rounded-full"
+                                initial={{ width: 0 }}
+                                animate={{ width: `${step.progress}%` }}
+                                transition={{ duration: 0.5 }}
+                              />
+                            </div>
+                          )}
+
+                          {/* Output result */}
+                          {(isCompleted || isSkipped) && step.output && (
+                            <div className="mt-2 p-2 rounded-lg bg-black/20 border border-white/[0.03]">
+                              <p className="text-[9px] font-bold uppercase text-slate-600 tracking-wider">Output</p>
+                              <p className="text-[10px] text-slate-400 leading-normal mt-0.5 line-clamp-2 italic">
+                                "{step.output}"
+                              </p>
+                            </div>
                           )}
                         </div>
-                      </div>
+                      </motion.div>
+                    )
+                  })}
+                </motion.div>
 
-                      {/* Content details */}
-                      <div className="flex-1 min-w-0">
-                        <h4 className={`text-xs font-bold ${
-                          isProcessing ? 'text-indigo-300' : isCompleted ? 'text-emerald-300' : 'text-slate-300'
-                        }`}>{step.label}</h4>
-                        
-                        <p className="text-[10px] text-slate-400 truncate mt-1">
-                          {step.message}
-                        </p>
-
-                        {/* Step progress bar */}
-                        {isProcessing && (
-                          <div className="w-full h-1 bg-slate-900 rounded-full overflow-hidden mt-3">
-                            <div 
-                              className="h-full bg-indigo-500 animate-shimmer"
-                              style={{ width: `${step.progress}%` }}
-                            />
-                          </div>
-                        )}
-
-                        {/* Display actual results inline if they exist */}
-                        {(isCompleted || isSkipped) && step.output && (
-                          <div className="mt-2 p-2 rounded bg-slate-950/80 border border-slate-900">
-                            <p className="text-[9px] font-semibold uppercase text-slate-500 tracking-wider">Output Result</p>
-                            <p className="text-[10px] text-slate-300 leading-normal mt-0.5 line-clamp-2 italic">
-                              "{step.output}"
-                            </p>
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                  )
-                })}
-              </div>
-
-              {/* Logs / Interactive Panel */}
-              <div className="mt-6 p-4 rounded-2xl bg-slate-950/70 border border-slate-900/60 flex flex-col gap-3">
-                <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest flex items-center gap-1.5">
-                    <Flame className="w-3.5 h-3.5 text-orange-500" /> Active Output Transcripts
-                  </span>
-                  <span className="text-[9px] bg-indigo-500/10 px-2 py-0.5 rounded-full text-indigo-400 border border-indigo-500/15">
-                    Real-time
-                  </span>
-                </div>
-                
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {/* English Transcription */}
-                  <div className="p-3.5 rounded-xl bg-slate-950 border border-slate-900 flex flex-col">
-                    <span className="text-[9px] font-bold text-slate-500 uppercase tracking-widest mb-1.5">English Transcript</span>
-                    <div className="flex-1 min-h-[60px] text-[11px] text-slate-300 leading-relaxed font-mono">
-                      {transcript ? `"${transcript}"` : <span className="text-slate-600">Waiting for speech analysis stage...</span>}
-                    </div>
-                  </div>
-
-                  {/* Spanish Translation */}
-                  <div className="p-3.5 rounded-xl bg-slate-950 border border-slate-900 flex flex-col">
-                    <span className="text-[9px] font-bold text-slate-500 uppercase tracking-widest mb-1.5">{targetLang} Translation</span>
-                    <div className="flex-1 min-h-[60px] text-[11px] text-slate-300 leading-relaxed font-mono">
-                      {translation ? `"${translation}"` : <span className="text-slate-600">Waiting for translation stage...</span>}
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          ) : (
-            /* RESULTS VIEW */
-            <div className="glass-panel rounded-3xl p-6 flex flex-col gap-6 flex-1 justify-between">
-              <div>
-                <h3 className="text-base font-bold text-slate-200">Interactive Preview</h3>
-                <p className="text-xs text-slate-400 mb-5">Compare original video and the AI synced output side-by-side</p>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  {/* Original Video */}
-                  <div className="flex flex-col gap-2">
-                    <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest block">Original (English)</span>
-                    <div className="rounded-2xl overflow-hidden border border-slate-900 bg-slate-950/80 aspect-video">
-                      <video src={originalVideoUrl} controls className="w-full h-full object-cover" />
-                    </div>
-                  </div>
-
-                  {/* Dubbed Video */}
-                  <div className="flex flex-col gap-2">
-                    <span className="text-[10px] font-bold text-indigo-400 uppercase tracking-widest block flex items-center gap-1">
-                      <Sparkles className="w-3 h-3 animate-pulse" /> AI Dubbed ({targetLang})
-                    </span>
-                    <div className="rounded-2xl overflow-hidden border-2 border-indigo-500 bg-slate-950/80 aspect-video glow-purple relative">
-                      <video src={translatedVideoUrl} controls className="w-full h-full object-cover" autoPlay={!lipSyncedVideoUrl} />
-                      <div className="absolute top-2 right-2 bg-indigo-600 text-white font-bold text-[9px] px-2 py-0.5 rounded-full uppercase tracking-wider shadow">
-                        Dubbed
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                {lipSyncedVideoUrl && (
-                  <div className="mt-4 flex flex-col gap-2">
-                    <span className="text-[10px] font-bold text-emerald-400 uppercase tracking-widest block flex items-center gap-1">
-                      <Sparkles className="w-3 h-3 animate-pulse text-emerald-400" /> AI Lip-Synced ({targetLang})
-                    </span>
-                    <div className="rounded-2xl overflow-hidden border-2 border-emerald-500 bg-slate-950/80 aspect-video glow-success relative md:w-1/2 md:mx-auto">
-                      <video src={lipSyncedVideoUrl} controls className="w-full h-full object-cover" autoPlay />
-                      <div className="absolute top-2 right-2 bg-emerald-600 text-white font-bold text-[9px] px-2 py-0.5 rounded-full uppercase tracking-wider shadow">
-                        Lip-Synced
-                      </div>
-                    </div>
-                  </div>
-                )}
-                
-                {warningMsg && (
-                  <div className="mt-4 p-4 rounded-xl bg-amber-500/10 border border-amber-500/20 flex gap-3 text-amber-400 text-sm">
-                    <XCircle className="w-5 h-5 flex-shrink-0 mt-0.5" />
-                    <p>{warningMsg}</p>
-                  </div>
-                )}
-              </div>
-
-              {/* Download actions */}
-              <div className="p-5 rounded-2xl bg-indigo-950/10 border border-indigo-500/20 flex flex-col sm:flex-row items-center justify-between gap-4">
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-indigo-500/20 flex items-center justify-center">
-                    <ShieldCheck className="w-5 h-5 text-indigo-400" />
-                  </div>
-                  <div>
-                    <h4 className="text-xs font-bold text-slate-200">Video Rendered Successfully!</h4>
-                    <p className="text-[10px] text-slate-400 mt-0.5">High-fidelity MP4 H.264 video with matching Spanish voice envelope.</p>
-                  </div>
-                </div>
-
-                <a 
-                  href={lipSyncedVideoUrl || translatedVideoUrl}
-                  download={`translated_${file?.name || 'video.mp4'}`}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-indigo-500 to-purple-500 hover:from-indigo-600 hover:to-purple-600 active:scale-[0.98] rounded-xl text-xs font-bold text-white shadow-lg shadow-indigo-500/10 transition-all select-none"
+                {/* ──── Live Transcript Panel ──── */}
+                <motion.div 
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ delay: 0.3 }}
+                  className="mt-5 p-4 rounded-xl bg-black/20 border border-white/[0.03] flex flex-col gap-3"
                 >
-                  <Download className="w-4 h-4" />
-                  <span>Download Best Video</span>
-                </a>
-              </div>
-            </div>
-          )}
+                  <div className="flex items-center justify-between">
+                    <span className="text-[10px] font-bold text-slate-500 uppercase tracking-[0.15em] flex items-center gap-1.5">
+                      <Flame className="w-3 h-3 text-orange-500/70" /> Live Transcripts
+                    </span>
+                    <span className="text-[9px] bg-indigo-500/8 px-2 py-0.5 rounded-full text-indigo-400/80 border border-indigo-500/10 font-bold">
+                      Real-time
+                    </span>
+                  </div>
+                  
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    {/* English */}
+                    <div className="p-3 rounded-lg bg-black/30 border border-white/[0.03] flex flex-col">
+                      <span className="text-[9px] font-bold text-slate-600 uppercase tracking-widest mb-1.5">English Transcript</span>
+                      <div className="flex-1 min-h-[52px] text-[11px] text-slate-400 leading-relaxed font-mono">
+                        {transcript ? <span className="text-slate-300">"{transcript}"</span> : <span className="text-slate-600 italic">Awaiting speech analysis…</span>}
+                      </div>
+                    </div>
 
-        </section>
+                    {/* Translation */}
+                    <div className="p-3 rounded-lg bg-black/30 border border-white/[0.03] flex flex-col">
+                      <span className="text-[9px] font-bold text-slate-600 uppercase tracking-widest mb-1.5">{targetLang} Translation</span>
+                      <div className="flex-1 min-h-[52px] text-[11px] text-slate-400 leading-relaxed font-mono">
+                        {translation ? <span className="text-slate-300">"{translation}"</span> : <span className="text-slate-600 italic">Awaiting translation…</span>}
+                      </div>
+                    </div>
+                  </div>
+                </motion.div>
+              </motion.div>
+            ) : (
+              /* ══════ RESULTS VIEW ══════ */
+              <motion.div 
+                key="results"
+                {...scaleIn}
+                className="glass-panel rounded-2xl p-6 flex flex-col gap-6 flex-1"
+              >
+                <div>
+                  <h3 className="text-sm font-bold text-slate-200 flex items-center gap-2">
+                    <Sparkles className="w-4 h-4 text-indigo-400" />
+                    Interactive Preview
+                  </h3>
+                  <p className="text-[11px] text-slate-500 mt-1 mb-5">Compare original and AI-synced output</p>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    {/* Original Video */}
+                    <motion.div 
+                      initial={{ opacity: 0, x: -20 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ delay: 0.1 }}
+                      className="flex flex-col gap-2"
+                    >
+                      <span className="text-[10px] font-bold text-slate-500 uppercase tracking-[0.15em]">Original (English)</span>
+                      <div className="video-container border border-white/[0.04] bg-black/30 aspect-video">
+                        <video src={originalVideoUrl} controls className="w-full h-full object-cover relative z-[1]" />
+                      </div>
+                    </motion.div>
+
+                    {/* Dubbed Video */}
+                    <motion.div 
+                      initial={{ opacity: 0, x: 20 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ delay: 0.2 }}
+                      className="flex flex-col gap-2"
+                    >
+                      <span className="text-[10px] font-bold text-indigo-400/80 uppercase tracking-[0.15em] flex items-center gap-1">
+                        <Sparkles className="w-3 h-3 animate-pulse" /> AI Dubbed ({targetLang})
+                      </span>
+                      <div className="video-container border-2 border-indigo-500/30 bg-black/30 aspect-video glow-purple relative">
+                        <video src={translatedVideoUrl} controls className="w-full h-full object-cover relative z-[1]" autoPlay={!lipSyncedVideoUrl} />
+                        <div className="absolute top-2.5 right-2.5 z-[2] bg-gradient-to-r from-indigo-600 to-violet-600 text-white font-bold text-[8px] px-2.5 py-1 rounded-lg uppercase tracking-widest shadow-lg shadow-indigo-500/20">
+                          Dubbed
+                        </div>
+                      </div>
+                    </motion.div>
+                  </div>
+
+                  {/* Lip-Synced Video */}
+                  <AnimatePresence>
+                    {lipSyncedVideoUrl && (
+                      <motion.div 
+                        initial={{ opacity: 0, y: 20 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -10 }}
+                        transition={{ delay: 0.3 }}
+                        className="mt-5 flex flex-col gap-2"
+                      >
+                        <span className="text-[10px] font-bold text-emerald-400/80 uppercase tracking-[0.15em] flex items-center gap-1">
+                          <Sparkles className="w-3 h-3 animate-pulse text-emerald-400" /> AI Lip-Synced ({targetLang})
+                        </span>
+                        <div className="video-container border-2 border-emerald-500/30 bg-black/30 aspect-video glow-success relative md:w-1/2 md:mx-auto">
+                          <video src={lipSyncedVideoUrl} controls className="w-full h-full object-cover relative z-[1]" autoPlay />
+                          <div className="absolute top-2.5 right-2.5 z-[2] bg-gradient-to-r from-emerald-600 to-teal-600 text-white font-bold text-[8px] px-2.5 py-1 rounded-lg uppercase tracking-widest shadow-lg shadow-emerald-500/20">
+                            Lip-Synced
+                          </div>
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                  
+                  {/* Warning */}
+                  <AnimatePresence>
+                    {warningMsg && (
+                      <motion.div 
+                        {...fadeSlide}
+                        className="mt-4 p-4 rounded-xl bg-amber-500/8 border border-amber-500/15 flex gap-3 text-amber-400/90 text-xs"
+                      >
+                        <AlertTriangle className="w-4 h-4 flex-shrink-0 mt-0.5" />
+                        <p className="font-medium">{warningMsg}</p>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
+
+                {/* Download Panel */}
+                <motion.div 
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.4 }}
+                  className="p-5 rounded-xl gradient-border bg-indigo-500/5 flex flex-col sm:flex-row items-center justify-between gap-4"
+                >
+                  <div className="flex items-center gap-3.5">
+                    <div className="w-10 h-10 rounded-lg bg-gradient-to-tr from-indigo-500/20 to-violet-500/20 flex items-center justify-center border border-indigo-500/10">
+                      <ShieldCheck className="w-5 h-5 text-indigo-400" />
+                    </div>
+                    <div>
+                      <h4 className="text-xs font-bold text-slate-200">Rendered Successfully!</h4>
+                      <p className="text-[10px] text-slate-500 mt-0.5">H.264 MP4 with matched {targetLang} voice</p>
+                    </div>
+                  </div>
+
+                  <motion.a 
+                    whileHover={{ scale: 1.03, y: -1 }}
+                    whileTap={{ scale: 0.97 }}
+                    href={lipSyncedVideoUrl || translatedVideoUrl}
+                    download={`translated_${file?.name || 'video.mp4'}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="flex items-center gap-2.5 px-6 py-3 bg-gradient-to-r from-indigo-500 to-violet-500 hover:from-indigo-400 hover:to-violet-400 rounded-xl text-xs font-bold text-white shadow-lg shadow-indigo-500/20 transition-all select-none"
+                  >
+                    <Download className="w-4 h-4" />
+                    <span>Download Best Video</span>
+                  </motion.a>
+                </motion.div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+
+        </motion.section>
 
       </main>
 
-      {/* API Drawer settings Modal overlay */}
-      {showKeysDrawer && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="glass-panel w-full max-w-md rounded-3xl overflow-hidden shadow-2xl border border-slate-800">
-            
-            {/* Drawer Header */}
-            <div className="px-6 py-4 bg-slate-950 border-b border-slate-900 flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <Settings className="w-4 h-4 text-indigo-400" />
-                <h3 className="text-sm font-bold text-slate-200">API Configurations</h3>
-              </div>
-              <button 
-                onClick={() => setShowKeysDrawer(false)}
-                className="w-7 h-7 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-400 hover:text-slate-200 flex items-center justify-center transition-all cursor-pointer"
-              >
-                <XCircle className="w-4.5 h-4.5" />
-              </button>
-            </div>
-
-            {/* Drawer Form */}
-            <form onSubmit={handleSaveKeys} className="p-6 flex flex-col gap-4">
-              <p className="text-[10px] text-slate-400 leading-relaxed mb-2">
-                Paste your cloud provider credentials below to activate <strong className="text-slate-200">Live AI Mode</strong>. Keys are stored locally inside your browser's local storage and are never uploaded or shared.
-              </p>
-
-              {/* OpenAI Key */}
-              <div>
-                <label className="text-[9px] font-bold text-slate-400 uppercase tracking-widest block mb-1.5">OpenAI API Key (Whisper & GPT-4)</label>
-                <input 
-                  type="password" 
-                  value={apiKeys.openai}
-                  onChange={(e) => setApiKeys({ ...apiKeys, openai: e.target.value })}
-                  placeholder="sk-proj-..."
-                  className="w-full bg-slate-950 border border-slate-800 hover:border-slate-700 focus:border-indigo-500 rounded-xl px-3 py-2.5 text-xs text-slate-200 outline-none transition-all"
-                />
-              </div>
-
-              {/* ElevenLabs Key */}
-              <div>
-                <label className="text-[9px] font-bold text-slate-400 uppercase tracking-widest block mb-1.5">ElevenLabs API Key (Premium TTS)</label>
-                <input 
-                  type="password" 
-                  value={apiKeys.elevenlabs}
-                  onChange={(e) => setApiKeys({ ...apiKeys, elevenlabs: e.target.value })}
-                  placeholder="eleven-key-..."
-                  className="w-full bg-slate-950 border border-slate-800 hover:border-slate-700 focus:border-indigo-500 rounded-xl px-3 py-2.5 text-xs text-slate-200 outline-none transition-all"
-                />
-              </div>
-
-              {/* Replicate Key */}
-              <div>
-                <label className="text-[9px] font-bold text-slate-400 uppercase tracking-widest block mb-1.5">Replicate Token (Wav2Lip Cloud GPU)</label>
-                <input 
-                  type="password" 
-                  value={apiKeys.replicate}
-                  onChange={(e) => setApiKeys({ ...apiKeys, replicate: e.target.value })}
-                  placeholder="r8_..."
-                  className="w-full bg-slate-950 border border-slate-800 hover:border-slate-700 focus:border-indigo-500 rounded-xl px-3 py-2.5 text-xs text-slate-200 outline-none transition-all"
-                />
-              </div>
-
-              <div className="mt-4 flex items-center justify-end gap-3 border-t border-slate-900 pt-4">
-                <button 
-                  type="button"
+      {/* ═══ API Keys Drawer Modal ═══ */}
+      <AnimatePresence>
+        {showKeysDrawer && (
+          <motion.div 
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.25 }}
+            className="fixed inset-0 z-50 bg-black/70 backdrop-blur-md flex items-center justify-center p-4"
+            onClick={(e) => { if (e.target === e.currentTarget) setShowKeysDrawer(false) }}
+          >
+            <motion.div 
+              initial={{ opacity: 0, scale: 0.92, y: 20 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.92, y: 20 }}
+              transition={{ type: 'spring', stiffness: 350, damping: 25 }}
+              className="glass-panel w-full max-w-md rounded-2xl overflow-hidden shadow-2xl border border-white/[0.06]"
+            >
+              
+              {/* Drawer Header */}
+              <div className="px-6 py-4 bg-black/30 border-b border-white/[0.04] flex items-center justify-between">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-7 h-7 rounded-lg bg-indigo-500/10 flex items-center justify-center">
+                    <Settings className="w-3.5 h-3.5 text-indigo-400" />
+                  </div>
+                  <h3 className="text-sm font-bold text-slate-200">API Configuration</h3>
+                </div>
+                <motion.button 
+                  whileHover={{ scale: 1.1, rotate: 90 }}
+                  whileTap={{ scale: 0.9 }}
                   onClick={() => setShowKeysDrawer(false)}
-                  className="px-4 py-2 border border-slate-800 hover:border-slate-700 rounded-xl text-xs font-semibold text-slate-400 transition-all cursor-pointer"
+                  className="w-7 h-7 rounded-lg bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.06] text-slate-400 hover:text-slate-200 flex items-center justify-center transition-all cursor-pointer"
                 >
-                  Cancel
-                </button>
-                <button 
-                  type="submit"
-                  className="px-5 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-semibold transition-all cursor-pointer glow-primary"
-                >
-                  Save Settings
-                </button>
+                  <X className="w-3.5 h-3.5" />
+                </motion.button>
               </div>
-            </form>
-          </div>
-        </div>
-      )}
 
-      {/* Footer copyright */}
-      <footer className="relative z-10 py-6 text-center text-[10px] text-slate-600 border-t border-slate-950 bg-slate-950/20">
-        <p>&copy; {new Date().getFullYear()} SyncVox AI. Powered by FastAPI, Whisper, GPT-4, and FFmpeg. Crafted for visual excellence.</p>
-      </footer>
+              {/* Drawer Form */}
+              <form onSubmit={handleSaveKeys} className="p-6 flex flex-col gap-4">
+                <p className="text-[10px] text-slate-500 leading-relaxed mb-1">
+                  Enter your cloud provider credentials to activate <strong className="text-slate-300">Live AI Mode</strong>. Keys stay in your browser's local storage — never uploaded.
+                </p>
+
+                {/* OpenAI Key */}
+                <div>
+                  <label className="text-[9px] font-bold text-slate-500 uppercase tracking-[0.15em] block mb-1.5">OpenAI API Key</label>
+                  <input 
+                    type="password" 
+                    value={apiKeys.openai}
+                    onChange={(e) => setApiKeys({ ...apiKeys, openai: e.target.value })}
+                    placeholder="sk-proj-..."
+                    className="w-full bg-white/[0.03] border border-white/[0.06] hover:border-white/[0.1] focus:border-indigo-500/40 rounded-xl px-3.5 py-2.5 text-xs text-slate-200 outline-none transition-all placeholder:text-slate-600"
+                  />
+                </div>
+
+                {/* ElevenLabs Key */}
+                <div>
+                  <label className="text-[9px] font-bold text-slate-500 uppercase tracking-[0.15em] block mb-1.5">ElevenLabs API Key</label>
+                  <input 
+                    type="password" 
+                    value={apiKeys.elevenlabs}
+                    onChange={(e) => setApiKeys({ ...apiKeys, elevenlabs: e.target.value })}
+                    placeholder="eleven-key-..."
+                    className="w-full bg-white/[0.03] border border-white/[0.06] hover:border-white/[0.1] focus:border-indigo-500/40 rounded-xl px-3.5 py-2.5 text-xs text-slate-200 outline-none transition-all placeholder:text-slate-600"
+                  />
+                </div>
+
+                {/* Replicate Key */}
+                <div>
+                  <label className="text-[9px] font-bold text-slate-500 uppercase tracking-[0.15em] block mb-1.5">Replicate Token</label>
+                  <input 
+                    type="password" 
+                    value={apiKeys.replicate}
+                    onChange={(e) => setApiKeys({ ...apiKeys, replicate: e.target.value })}
+                    placeholder="r8_..."
+                    className="w-full bg-white/[0.03] border border-white/[0.06] hover:border-white/[0.1] focus:border-indigo-500/40 rounded-xl px-3.5 py-2.5 text-xs text-slate-200 outline-none transition-all placeholder:text-slate-600"
+                  />
+                </div>
+
+                <div className="mt-3 flex items-center justify-end gap-3 border-t border-white/[0.04] pt-4">
+                  <motion.button 
+                    whileHover={{ scale: 1.03 }}
+                    whileTap={{ scale: 0.97 }}
+                    type="button"
+                    onClick={() => setShowKeysDrawer(false)}
+                    className="px-4 py-2.5 border border-white/[0.06] hover:border-white/[0.1] rounded-xl text-xs font-bold text-slate-400 transition-all cursor-pointer hover:bg-white/[0.03]"
+                  >
+                    Cancel
+                  </motion.button>
+                  <motion.button 
+                    whileHover={{ scale: 1.03, y: -1 }}
+                    whileTap={{ scale: 0.97 }}
+                    type="submit"
+                    className="px-5 py-2.5 bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white rounded-xl text-xs font-bold transition-all cursor-pointer shadow-lg shadow-indigo-500/15"
+                  >
+                    Save Settings
+                  </motion.button>
+                </div>
+              </form>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* ═══ Footer ═══ */}
+      <motion.footer 
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ delay: 0.5 }}
+        className="relative z-10 py-5 text-center text-[10px] text-slate-600 border-t border-white/[0.03] bg-black/20"
+      >
+        <p className="tracking-wide">© {new Date().getFullYear()} SyncVox AI — FastAPI · Whisper · GPT-4 · FFmpeg</p>
+      </motion.footer>
     </div>
   )
 }
