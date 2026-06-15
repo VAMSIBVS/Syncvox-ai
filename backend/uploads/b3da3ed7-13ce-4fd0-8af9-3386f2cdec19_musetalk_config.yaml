@@ -1,0 +1,4 @@
+task_0:
+  audio_path: C:\Users\vamsi\lip syncccccc\backend\uploads\b3da3ed7-13ce-4fd0-8af9-3386f2cdec19_spanish.wav
+  result_name: b3da3ed7-13ce-4fd0-8af9-3386f2cdec19_lipsynced.mp4
+  video_path: C:\Users\vamsi\lip syncccccc\backend\uploads\b3da3ed7-13ce-4fd0-8af9-3386f2cdec19_original.mp4
