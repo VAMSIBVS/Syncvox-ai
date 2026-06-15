@@ -1,76 +1,57 @@
-# Dependencies
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+env/
+
+# Node
 node_modules/
+dist/
+build/
 .pnp
 .pnp.js
 
-# Python
-.venv/
-__pycache__/
-*.py[cod]
-*$py.class
-*.so
-.Python
-env/
-build/
-develop-eggs/
-dist/
-downloads/
-eggs/
-.eggs/
-lib/
-lib64/
-parts/
-sdist/
-var/
-wheels/
-share/python-wheels/
-*.egg-info/
-.installed.cfg
-*.egg
+# Environment
+.env
+.env.*
+*.env
 
-# Data & Output Directories
-backend/uploads/
-backend/outputs/
+# Application Data
 uploads/
 outputs/
-generated_videos/
-generated_audio/
+temp/
+cache/
+logs/
+backend/uploads/
+backend/outputs/
+generated videos/
+generated audio/
 *.mp4
 *.wav
 *.mp3
 *.mov
 *.avi
+session files/
 
-# Model Weights
+# AI / Models
+model weights/
+checkpoints/
+downloaded models/
+MuseTalk weights/
+Whisper models/
+HuggingFace caches/
 *.pt
 *.pth
 *.onnx
 *.bin
 
-# Environment & Configs
-.env
-.env.local
-.env.development.local
-.env.test.local
-.env.production.local
-.DS_Store
-
-# Build Artifacts
-dist/
-build/
-out/
-
-# IDE & Editor files
+# IDE
 .vscode/
 .idea/
-*.swp
-*.swo
-.project
-.classpath
+*.suo
+*.user
 
-# Logs
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-logs/
-*.log
+# OS
+.DS_Store
+Thumbs.db
